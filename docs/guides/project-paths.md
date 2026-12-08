@@ -35,6 +35,8 @@ Show real query results in the interface and make errors visible. Keep platform 
 
 The [PUDL chart example](../../examples/pudl-chart/README.md) uses Python and a local HTML chart. Its sample data can check the layout, but a real query is needed to show the connection works. The example is available once PUDL works on your instance.
 
+The [help app](help-app.md) is a larger example: a search and answer site over this repository's docs, built on Zetaris RAG pipelines with Milvus and Ollama. A coding agent can use it over MCP.
+
 PUDL's energy-source codes describe fuel categories, not generation. For generation analysis, register and check the generator table first.
 
 ## Prepare your demo
