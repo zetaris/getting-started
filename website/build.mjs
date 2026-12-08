@@ -31,6 +31,7 @@ const groups = [
     ['open_data/usl/usl-sources.md', 'USL model catalog'],
     ['docs/guides/create-edgar-pudl-noaa-usl.md', 'EDGAR, PUDL and NOAA'],
     ['docs/guides/object-store-cookbook.md', 'Object store cookbook'],
+    ['docs/guides/help-app.md', 'Help app (RAG example)'],
     // Rendered from a template at build time, so the page and the kit's own HOWTO cannot differ.
     // Its links are relative to the repository root, because the HOWTO runs from there.
     ['systems/object_stores/HOWTO.md.tmpl', 'Object store step by step', {
