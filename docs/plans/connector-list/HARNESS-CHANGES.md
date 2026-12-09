@@ -1,3 +1,5 @@
+> Status 2026-12-09: implemented in the object-store kit (`read_materialized.py`, `report.py`, `evidence.py`), except testing a storage-setting id on the read path. Kept as the record of why.
+
 # Garage test harness: read the materialized tables back through Zetaris, and collect the evidence
 
 Date: 2026-12-09. Applies to `tmp/zetaris-garage-object-store-test/systems/object_stores/`.

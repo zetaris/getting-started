@@ -1,6 +1,6 @@
 # Keeping the connector list current: three pools, one merge
 
-Draft, 2026-12-09. Nothing here is in the repo yet.
+2026-12-09. The merge tool, the curated pool and the issue form are now in the repository (`scripts/connectors.py`, `connectors/`, `.github/ISSUE_TEMPLATE/`); this note is the design behind them.
 
 ## The pools
 
@@ -10,7 +10,7 @@ Draft, 2026-12-09. Nothing here is in the repo yet.
 | **Data sets** | `open_data/manifest.json` (exists) | Which public sources and files were registered and verified, with status `verified`, `known_to_fail` or `deprecated` | The onboarding scripts' authors |
 | **Systems** | `systems/<class>/evidence/*.json` | What a tested system proved: source, sink, both, with versions, workarounds, triage state, issue link | The test kits, then triage |
 
-`tools/connectors.py` (proposed home: `scripts/connectors.py`) reads all three and writes the HubSpot CSV and a report. Neither evidence pool is edited by the merge, and the curated pool never holds a test outcome, so a re-run gives the same CSV.
+`scripts/connectors.py` reads all three and writes the HubSpot CSV and a report. Neither evidence pool is edited by the merge, and the curated pool never holds a test outcome, so a re-run gives the same CSV.
 
 ## How a row is built
 
@@ -21,7 +21,7 @@ Draft, 2026-12-09. Nothing here is in the repo yet.
 
 ## Evidence record (the contract every kit produces)
 
-See `systems/object_stores/evidence/garage-s3-20261209.json`. Required: `connector` (slug in base), `system` (vendor, product, version), `zetaris` (version, edition, engine), `tested`, `channel`, `claims` (`source`, `sink`: `PASS`, `FAIL` or `UNTESTED`), `result`, `triage` (`needs-triage`, `verified`, `failed`), `reports`. Optional: `issue`, `workarounds`, `summary`, and `origin` (`harness`, `hackathon`, `customer`; not yet read by the tool, proposed so a hackathon entry is never confused with a harness run).
+See `systems/object_stores/evidence/garage-s3-20261209.json`, written by `systems/object_stores/scripts/evidence.py`. Required: `connector` (slug in base), `system` (vendor, product, version), `zetaris` (version, edition, engine), `tested`, `channel`, `claims` (`source`, `sink`: `PASS`, `FAIL` or `UNTESTED`), `result`, `triage` (`needs-triage`, `verified`, `failed`), `reports`. Optional: `issue`, `workarounds`, `summary`, and `origin` (`harness`, `hackathon`, `customer`; not yet read by the tool, proposed so a hackathon entry is never confused with a harness run).
 
 A kit's report JSON already carries most of this (`store`, `environment`, `result`, `checks`). Each kit should end by writing its evidence record, so people do not hand-write one. That is the "claims" block already proposed in `HARNESS-CHANGES.md`.
 
@@ -53,7 +53,7 @@ For the Supabase hackathon entries, each should become a record with `origin: ha
 
 ## Open questions
 
-1. **Vendor neutrality.** `systems/README.md` says nothing there names a vendor, with names supplied when a package is built. Evidence records name the tested system. Either amend that sentence (code and docs stay neutral; evidence records name systems), or keep records outside `systems/` or ignored by the packager. This needs a decision before the first record is committed.
+1. **Vendor neutrality.** Resolved: `systems/README.md` now says code and documents stay neutral and each `evidence/` folder is the one place a tested system is named.
 2. **Where evidence records live when the kit is packaged for a partner.** A record from a partner's run needs to come back as an attachment on the issue, then be committed by a maintainer.
 3. **Who runs the merge.** A monthly scheduled run that opens one summary issue, and a manual run before each HubSpot import. HubSpot import stays a human step.
 4. **IDs.** Base keeps `hs_id`, `hs_created_at` and `hs_updated_at` from the export so a re-import updates rows rather than duplicating them; new rows have none until HubSpot assigns them.

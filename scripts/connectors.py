@@ -1,12 +1,12 @@
 """Merge the connector pools into the HubSpot CSV and check them.
 
 Pools (kept separate, merged only here):
-  base     connectors/base.json                curated facts from kbase, Lightning OSS, vendor docs
+  base     connectors/base.json                curated facts from kbase, Lightning OSS, vendor docs (see connectors/README.md)
   datasets open_data/manifest.json             what the repo's data sources proved (rest, filestore)
   systems  systems/*/evidence/*.json           what a tested system proved (object store, Kafka, ...)
 
-    python3 -I connectors.py build  --out connectors.csv --report merge-report.md
-    python3 -I connectors.py check  [--links] [--kbase DIR]
+    python3 scripts/connectors.py build            # dist/connectors.csv and dist/merge-report.md
+    python3 scripts/connectors.py check [--links] [--kbase DIR]
 
 Offline by default. --links fetches every URL; --kbase DIR compares cited kbase slugs with a corpus.
 Exit code: 0 clean, 1 errors, 2 warnings only.
@@ -15,6 +15,8 @@ from __future__ import annotations
 
 import argparse, csv, glob, json, os, re, sys, urllib.request
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
 
 GH = "https://github.com/zetaris/getting-started/blob/main/"
 COLUMNS = ["hs_id", "hs_path", "hs_created_at", "hs_name", "hs_child_table_id", "hs_updated_at",
@@ -88,7 +90,7 @@ def merge(base, manifest, records, repo_gh=GH):
                     f"; {' and '.join(missing).lower()} not tested" if missing else "")
             latest = recs[-1]
             sysv = latest["system"].get("version") or "version not recorded"
-            r["versions"] = (f"{c.get('versions', '')}; tested on Zetaris {latest['zetaris']['version']}, "
+            r["versions"] = (f"{c.get('versions', '')}; tested on Zetaris {latest['zetaris'].get('version') or 'version not recorded'}, "
                              f"{latest['system']['product']} {sysv}, {latest['tested']}").lstrip("; ")
             if latest.get("workarounds"):
                 notes.append("Needed: " + "; ".join(latest["workarounds"]) + ".")
@@ -177,23 +179,27 @@ def unlisted_scripts(root, manifest):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("cmd", choices=["build", "check"])
-    ap.add_argument("--root", default=".", help="repo root holding open_data/ and systems/")
-    ap.add_argument("--base", default="connectors/base.json")
+    ap.add_argument("--root", default=str(ROOT), help="repo root holding open_data/ and systems/ (default: this repository)")
+    ap.add_argument("--base", help="the curated pool (default: <root>/connectors/base.json)")
     ap.add_argument("--systems", help="folder holding */evidence/*.json (default: <root>/systems)")
-    ap.add_argument("--out", default="connectors.csv")
-    ap.add_argument("--report", default="merge-report.md")
+    ap.add_argument("--out", help="the HubSpot CSV (default: <root>/dist/connectors.csv)")
+    ap.add_argument("--report", help="the merge report (default: <root>/dist/merge-report.md)")
     ap.add_argument("--links", action="store_true")
     ap.add_argument("--kbase")
     a = ap.parse_args()
     root = Path(a.root).resolve()
+    base_path = Path(a.base) if a.base else root / "connectors/base.json"
+    out_path = Path(a.out) if a.out else root / "dist/connectors.csv"
+    report_path = Path(a.report) if a.report else root / "dist/merge-report.md"
     manifest = load(root / "open_data/manifest.json")
     records = [load(f) for f in sorted(glob.glob(str((Path(a.systems) if a.systems else root / "systems") / "*/evidence/*.json")))]
-    rows, problems = merge(load(a.base), manifest, records)
+    rows, problems = merge(load(base_path), manifest, records)
     problems += check_rows(rows, records) + unlisted_scripts(root, manifest)
     if a.links: problems += check_links(rows)
     if a.kbase: problems += check_kbase(rows, a.kbase)[0]
     if a.cmd == "build":
-        with open(a.out, "w", newline="") as f:
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        with open(out_path, "w", newline="") as f:
             w = csv.DictWriter(f, fieldnames=COLUMNS, quoting=csv.QUOTE_ALL, extrasaction="ignore")
             w.writeheader(); w.writerows(rows)
     lines = [f"# Connector merge report", "", f"{len(rows)} connectors, {len(records)} system evidence record(s), "
@@ -201,9 +207,10 @@ def main():
     for lvl in ("error", "warning", "info"):
         items = [x for x in problems if x[0] == lvl]
         lines += [f"## {lvl.title()}s ({len(items)})", ""] + [f"- `{w}`: {m}" for _, w, m in items] + [""]
-    Path(a.report).write_text("\n".join(lines))
+    report_path.parent.mkdir(parents=True, exist_ok=True)
+    report_path.write_text("\n".join(lines))
     errs = sum(1 for x in problems if x[0] == "error"); warns = sum(1 for x in problems if x[0] == "warning")
-    print(f"{len(rows)} rows; {errs} error(s), {warns} warning(s); report {a.report}")
+    print(f"{len(rows)} rows; {errs} error(s), {warns} warning(s); report {report_path}" + (f"; csv {out_path}" if a.cmd == "build" else ""))
     return 1 if errs else (2 if warns else 0)
 
 

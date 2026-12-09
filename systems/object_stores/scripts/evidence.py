@@ -65,7 +65,7 @@ def workarounds(doc: dict, extra: list[str]) -> list[str]:
     if s.get("endpoint_scheme") == "http":
         out.append("plain http endpoint (the keys travel unencrypted)")
     if doc.get("claims", {}).get("sink") == "PASS":
-        out.append("S3 credentials inline in the MATERIALIZE statement (a storage-setting id alone is refused; see issues/ISSUE-01)")
+        out.append("S3 credentials inline in the MATERIALIZE statement (a storage-setting id alone is refused)")
     if doc.get("claims", {}).get("source") == "PASS":
         out.append("S3 credentials inline in the filestore table statement (a storage-setting id on the read path is not tested)")
     return out + [w for w in extra if w]
@@ -180,7 +180,7 @@ def main() -> int:
         p.add_argument("--engine", default="", choices=["", "Spark", "Presto", "Both"])
         p.add_argument("--workaround", action="append", default=[], help="an extra setting or workaround to list (repeatable)")
         p.add_argument("--env-file", help="settings file used for the leak check (default: .env.local at the repository root)")
-    sub.choices["record"].add_argument("--out", help="folder for the record (default: next to the report)")
+    sub.choices["record"].add_argument("--out", help="folder for the record (default: evidence/, beside reports/)")
     q = sub.choices["issue"]
     q.add_argument("--deployment", default="", help="how the store is deployed, for example 'single node on a LAN'")
     q.add_argument("--repo", default=REPO)
@@ -198,7 +198,7 @@ def main() -> int:
             bad = problems_in(text, env_file)
             if bad:
                 raise EvidenceError("not written, the record contains " + "; ".join(bad))
-            out = Path(a.out) if a.out else rpath.parent
+            out = Path(a.out) if a.out else rpath.parent.parent / "evidence"  # not reports/: the viewer reads the newest .json there
             out.mkdir(parents=True, exist_ok=True)
             dest = out / f"{a.connector}-{rec['tested'].replace('-', '')}.json"
             dest.write_text(text, encoding="utf-8")
