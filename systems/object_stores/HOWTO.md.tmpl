@@ -419,6 +419,18 @@ the stage and shows a few keys that differ, and the last line then reads
 **CHAIN BROKEN**. The view has 6 rows, not 7, on purpose: it omits IBM, whose SIC
 code is not in the hierarchy.
 
+Step 11 reads the files with `boto3` and `pyarrow`, so it shows what is in the bucket. It does not show that Zetaris can
+read from the store. This does: it registers each folder as a Lightning filestore table and compares `DESCRIBE`, `COUNT(*)`
+and the first column with the Parquet files, all through Zetaris. Print the statements first; the credentials are masked.
+
+```bash
+.venv/bin/python systems/object_stores/scripts/read_materialized.py --dry-run
+.venv/bin/python systems/object_stores/scripts/read_materialized.py
+```
+
+It creates a temporary Lightning database (`ZREAD_` and a random suffix) and drops it again; `--keep` leaves it. The S3 keys
+are sent inline in the statements, so Zetaris may keep them in its query history: use a key you can rotate.
+
 ## 12. Explore the data in the viewer
 
 Start the small local server. It serves the viewer and runs read-only SQL against
@@ -492,7 +504,7 @@ Run it:
 It takes about a minute. It repeats the probe (step 8), creates a storage setting
 and removes it again (step 9), materializes `sic_code` and `company` (step 10),
 reads the Parquet files back and compares the row counts from the source API to the
-Parquet file (step 11), and then clears your own folder in the bucket (the bucket
+Parquet file (step 11), reads both tables back through Zetaris (the paragraph after step 11), and then clears your own folder in the bucket (the bucket
 part of step 15). Without `--cleanup` that last part is a dry run and the Parquet
 files stay in the bucket. It touches only your own folder. Add `--store-only` to test
 only the object store, before Zetaris is involved.
@@ -524,6 +536,14 @@ recipe** tab: the server shows the newest `reports/*.json` under "Your conforman
 report" by itself, and again when you return to the page after a new run. It checks
 the file against your `.env.local` values again before sending it. Without the
 server, choose the `.json` file there; it is read in your browser and goes nowhere.
+
+To send the result as evidence, turn the report into an issue (nothing is posted until you add `--submit`):
+
+```bash
+.venv/bin/python systems/object_stores/scripts/evidence.py issue reports/<report>.json --connector <slug> --edition <edition> --dry-run
+```
+
+Set `S3_STORE_VERSION` in `.env.local` first, so the report records the store's version.
 
 ## 15. Clean up
 

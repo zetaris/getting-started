@@ -29,8 +29,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import s3_settings as s3  # noqa: E402
 import zetaris_sql  # noqa: E402
 
-zetaris_sql.load_env()
-
 SECRET_FIELDS = {"awsSecretAccessKey", "awsAccessKeyId", "awsSessionToken"}
 
 
@@ -89,6 +87,7 @@ def show(status, body):
 
 
 def main() -> int:
+    zetaris_sql.load_env()  # not at import: report.py imports this module and must load its own --env-file first
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("list")
