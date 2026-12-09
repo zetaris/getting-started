@@ -24,6 +24,11 @@ class StoreValues(unittest.TestCase):
         v = r.store_values("Acme", "StoreX")
         self.assertEqual((v["STORE_NAME"], v["STORE_LABEL"]), ("Acme StoreX", "Acme StoreX"))
 
+    def test_a_vendor_and_product_with_the_same_name_read_as_one(self):
+        v = r.store_values("RustFS", "rustfs")
+        self.assertEqual(v["STORE_NAME"], "RustFS")
+        self.assertEqual((v["STORE_VENDOR"], v["STORE_PRODUCT"]), ("RustFS", "rustfs"))
+
     def test_label_is_shortened_but_name_is_not(self):
         v = r.store_values("Example Vendor Corporation", "Example Scale-Out Store 9000")
         self.assertEqual(len(v["STORE_LABEL"]), r.MAX_LABEL)

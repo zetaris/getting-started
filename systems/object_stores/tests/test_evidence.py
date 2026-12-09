@@ -85,6 +85,13 @@ class Issue(unittest.TestCase):
         self.assertIn("Acme Store 2.1.0, single node on a LAN", body)
         self.assertIn("- [ ] The reports passed the leak check", body, "the person ticks the boxes, not the tool")
 
+    def test_a_vendor_and_product_with_the_same_name_read_as_one(self):
+        d = report()
+        d["store"].update(vendor="RustFS", product="RustFS")
+        _, _, body = ev.issue_parts(record(d), "x", "")
+        self.assertIn("RustFS 2.1.0", body)
+        self.assertNotIn("RustFS RustFS", body)
+
     def test_a_sink_only_report(self):
         d = report(claims={"source": "UNTESTED", "sink": "PASS"})
         title, labels, _ = ev.issue_parts(record(d), "x", "")

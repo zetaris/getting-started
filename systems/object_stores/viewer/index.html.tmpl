@@ -977,7 +977,7 @@ Write test with style=path region=us-east-1: &lt;your folder&gt;/zetaris-probe/&
 {
   "id": "&lt;storage setting id&gt;"
 }</pre></div>
-          <div class="callout-box"><b>Creating a setting does not test it.</b> It is accepted even if the endpoint or keys are wrong. The real test is the materialize step. Use <code>storage_setting.py delete &lt;id&gt;</code> to remove one. The setting is named <code>s3-compat-</code> plus your folder, so each person has their own. If you get <code>HTTP 400</code> and <code>already exists</code>, pass another name with <code>--name</code>.</div>
+          <div class="callout-box"><b>Zetaris checks the path when you create a setting.</b> On 2.4.3.1 a store that rejects the request is refused with <code>Storage path is not accessible</code>, so an error here points at the store settings. A saved setting still does not prove the materialize step will work, because <code>MATERIALIZE</code> ignores the setting's credentials. Use <code>storage_setting.py delete &lt;id&gt;</code> to remove one. The setting is named <code>s3-compat-</code> plus your folder, so each person has their own. If you get <code>HTTP 400</code> and <code>already exists</code>, pass another name with <code>--name</code>.</div>
         </div>
       </li>
 

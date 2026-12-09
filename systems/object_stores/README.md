@@ -102,7 +102,7 @@ A report proves one run. `evidence.py` turns it into the two things the project 
 .venv/bin/python systems/object_stores/scripts/evidence.py issue reports/<report>.json --connector <slug> --edition Platform --dry-run
 ```
 
-`record` writes the small evidence record the connector list reads. `issue` prints the title, labels and body of a connector-evidence issue (the fields of `.github/ISSUE_TEMPLATE/connector-evidence.yml`, with the report inside); it posts nothing unless you pass `--submit`, and it refuses if the text holds a value from `.env.local` or a private address. `<slug>` is the connector's name in the connector list, for example `garage-s3`. The instance does not report its edition, so pass `--edition`.
+`record` writes the small evidence record the connector list reads. `issue` prints the title, labels and body of a connector-evidence issue (the fields of `.github/ISSUE_TEMPLATE/connector-evidence.yml`, with the report inside); it posts nothing unless you pass `--submit`, and it refuses if the text holds a value from `.env.local` or a private address. `<slug>` is the connector's name in the connector list, for example `acme-s3`. The instance does not report its edition, so pass `--edition`.
 
 <!--repo-only-start-->
 ## Building a package for a partner
@@ -187,7 +187,7 @@ s3://<bucket>/<your folder>/usl_demo/<usl>/<table>/   materialized Parquet
   needs virtual-host style. The probe tells you which work. Region names are
   usually ignored by non-AWS stores.
 - **No SQL creates a storage setting.** Use `POST /storage-setting` (see
-  `storage_setting.py`). Creating one does not test connectivity.
+  `storage_setting.py`). On Zetaris 2.4.3.1 the endpoint checks the storage path before it saves, so a store that rejects the request (seen with a region name it did not accept) is refused with `Storage path is not accessible`. A saved setting still does not prove `MATERIALIZE` works: see the next item.
 - **`MATERIALIZE USL TABLE` ignores the saved setting's credentials.** With only
   `storageSettingId` it fails with `NoAuthWithAWSException: No AWS Credentials
   provided`. Extra top-level keys (`awsAccessKeyId` and so on) and `fs.s3a.*`

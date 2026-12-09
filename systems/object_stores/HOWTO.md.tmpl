@@ -312,9 +312,12 @@ HTTP 200
 }
 ```
 
-Creating a setting does not test it. It is accepted even when the endpoint or keys
-are wrong. The real test is step 10. Use `storage_setting.py delete <id>` to remove
-one.
+On Zetaris 2.4.3.1 the endpoint checks the storage path before it saves the setting.
+If the store rejects the request, you get `HTTP 400` with `Storage path is not
+accessible` (seen with a region name the store did not accept), so an error here
+points at the store settings. A saved setting still does not prove that step 10 will
+work, because `MATERIALIZE` ignores the setting's credentials (step 10). Use
+`storage_setting.py delete <id>` to remove one.
 
 The setting is named `s3-compat-` plus your folder, so each person has their own. If
 you get `HTTP 400` and `already exists`, a setting with that name is already on the

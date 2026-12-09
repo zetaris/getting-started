@@ -4,17 +4,17 @@ The report (reports/<store>-<date>.json) is what the kit proves. Two steps make 
 connector list and the maintainers can use, so every system is tested and reported the same way:
 
     # 1. the evidence record: the small contract the connector-list merge tool reads
-    .venv/bin/python systems/object_stores/scripts/evidence.py record reports/<report>.json --connector garage-s3
+    .venv/bin/python systems/object_stores/scripts/evidence.py record reports/<report>.json --connector acme-s3
 
     # 2. the issue: title, labels and a body that matches .github/ISSUE_TEMPLATE/connector-evidence.yml
-    .venv/bin/python systems/object_stores/scripts/evidence.py issue reports/<report>.json --connector garage-s3 --dry-run
-    .venv/bin/python systems/object_stores/scripts/evidence.py issue reports/<report>.json --connector garage-s3 --submit
+    .venv/bin/python systems/object_stores/scripts/evidence.py issue reports/<report>.json --connector acme-s3 --dry-run
+    .venv/bin/python systems/object_stores/scripts/evidence.py issue reports/<report>.json --connector acme-s3 --submit
 
 `issue` prints what it would post and sends nothing unless you pass --submit. Before anything is posted
 the text is checked against the values in .env.local (keys, bucket, endpoint, folder, login name) and
 against the shapes of private addresses; it refuses if any is found. --submit uses the GitHub CLI (`gh`).
 
-The connector is the slug used in the connector list (for example garage-s3); it cannot be derived
+The connector is the slug used in the connector list (for example acme-s3); it cannot be derived
 from the report. Standard library only.
 """
 
@@ -124,7 +124,8 @@ def issue_parts(rec: dict, report_md: str, deployment: str) -> tuple[str, list[s
     title = f"Connector evidence: {rec['connector']}, {which}, Zetaris {rec['zetaris']['version']}"
     labels = ["connector-evidence", "needs-triage", rec["connector"]] + [w for w in ("source", "sink") if which in (w, "both")]
     sysv, z = rec["system"], rec["zetaris"]
-    store = f"{sysv['vendor']} {sysv['product']}" + (f" {sysv['version']}" if sysv["version"] else " [version not stated]") + (f", {deployment}" if deployment else "")
+    name = sysv["vendor"] if sysv["vendor"].lower() == sysv["product"].lower() else f"{sysv['vendor']} {sysv['product']}"
+    store = name + (f" {sysv['version']}" if sysv["version"] else " [version not stated]") + (f", {deployment}" if deployment else "")
     ver = z["version"] + (f", {z['edition']}" if z["edition"] else ", [edition: fill in]")
     sections = [
         ("Connector", rec["connector"]),
@@ -175,7 +176,7 @@ def main() -> int:
     for name in ("record", "issue"):
         p = sub.add_parser(name)
         p.add_argument("report", help="reports/<store>-<date>.json")
-        p.add_argument("--connector", required=True, help="the connector's slug in the connector list, for example garage-s3")
+        p.add_argument("--connector", required=True, help="the connector's slug in the connector list, for example acme-s3")
         p.add_argument("--edition", default="", help="Zetaris edition, for example Platform or Lightning OSS (the instance does not report it)")
         p.add_argument("--engine", default="", choices=["", "Spark", "Presto", "Both"])
         p.add_argument("--workaround", action="append", default=[], help="an extra setting or workaround to list (repeatable)")
