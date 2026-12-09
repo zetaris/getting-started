@@ -87,10 +87,10 @@ class Issue(unittest.TestCase):
 
     def test_a_vendor_and_product_with_the_same_name_read_as_one(self):
         d = report()
-        d["store"].update(vendor="RustFS", product="RustFS")
+        d["store"].update(vendor="Acme", product="Acme")
         _, _, body = ev.issue_parts(record(d), "x", "")
-        self.assertIn("RustFS 2.1.0", body)
-        self.assertNotIn("RustFS RustFS", body)
+        self.assertIn("Acme 2.1.0", body)
+        self.assertNotIn("Acme Acme", body)
 
     def test_a_sink_only_report(self):
         d = report(claims={"source": "UNTESTED", "sink": "PASS"})
