@@ -1,8 +1,15 @@
 # Systems
 
 Where Zetaris is run on, or against, a specific class of system, with the
-documents, scripts and tests for it. Each system has its own folder. Nothing here
-names a vendor: store and partner names are supplied when a package is built.
+documents, scripts and tests for it. Each system has its own folder.
+
+**Vendor neutral code, named evidence.** The scripts, documents, templates and
+defaults in a system folder name no vendor or product, so one kit works for any
+system of its class. Vendor and partner names are supplied when a run or a package
+is made (for example `S3_STORE_VENDOR` and `S3_STORE_PRODUCT`). The result of a
+run is the one place a tested system is named: each `evidence/` folder holds one
+record per run (system, version, what passed), and that is what the connector list
+is built from. Evidence never holds keys, endpoints, bucket names or hostnames.
 
 | Folder | What it covers |
 |---|---|
