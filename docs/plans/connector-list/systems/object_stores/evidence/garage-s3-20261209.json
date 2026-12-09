@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "connector": "garage-s3",
+  "system": {"vendor": "Deuxfleurs", "product": "Garage", "version": null},
+  "zetaris": {"version": "2.4.3.1", "edition": "Platform", "engine": null},
+  "tested": "2026-12-09",
+  "channel": "jdbc",
+  "claims": {"source": "PASS", "sink": "PASS"},
+  "result": "PASS",
+  "triage": "needs-triage",
+  "issue": null,
+  "reports": ["deuxfleurs-garage-20261208-200331", "garage-read-test-20261209"],
+  "workarounds": [
+    "path-style addressing",
+    "Garage s3_region us-east-1",
+    "endpoint by IP, not a .lan name",
+    "S3 credentials inline in the statements; a storage-setting id on the read path was not tested"
+  ],
+  "summary": "Sink: MATERIALIZE USL TABLE wrote sic_code (1,005 rows) and company (7). Source: filestore tables on those paths read back through Zetaris; DESCRIBE, COUNT(*) and all 1,005 sic_code values matched the Parquet footers."
+}

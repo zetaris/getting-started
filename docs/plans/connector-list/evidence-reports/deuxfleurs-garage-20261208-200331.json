@@ -1,0 +1,348 @@
+{
+  "schema_version": 1,
+  "kind": "zetaris-object-store-report",
+  "generated_at": "2026-12-08T20:03:31Z",
+  "store": {
+    "name": "Deuxfleurs Garage",
+    "vendor": "Deuxfleurs",
+    "product": "Garage"
+  },
+  "scope": "full",
+  "cleanup_requested": false,
+  "settings": {
+    "addressing": "path",
+    "region": "us-east-1",
+    "ca_bundle": "default",
+    "endpoint_scheme": "http"
+  },
+  "environment": {
+    "python": "3.14.7",
+    "platform": "Darwin arm64",
+    "boto3": "1.44.20",
+    "botocore": "1.44.20",
+    "pyarrow": "26.0.1"
+  },
+  "result": "PASS",
+  "summary": {
+    "pass": 16,
+    "fail": 0,
+    "skip": 1,
+    "info": 2
+  },
+  "checks": [
+    {
+      "id": "store.connect",
+      "title": "Reach the bucket (head_bucket and list)",
+      "status": "PASS",
+      "detail": "2 of 6 style and region combinations worked",
+      "required": true,
+      "notes": [],
+      "data": {}
+    },
+    {
+      "id": "store.tls",
+      "title": "TLS certificate trusted",
+      "status": "INFO",
+      "detail": "the endpoint is http://, so no TLS is used and the keys travel unencrypted",
+      "required": true,
+      "notes": [],
+      "data": {}
+    },
+    {
+      "id": "store.addressing",
+      "title": "Addressing style",
+      "status": "PASS",
+      "detail": "path-style works",
+      "required": true,
+      "notes": [],
+      "data": {
+        "configured": "path",
+        "worked": [
+          "path",
+          "virtual"
+        ]
+      }
+    },
+    {
+      "id": "store.region",
+      "title": "Region name accepted",
+      "status": "PASS",
+      "detail": "us-east-1 accepted",
+      "required": true,
+      "notes": [],
+      "data": {
+        "configured": "us-east-1",
+        "accepted": {
+          "path": [
+            "us-east-1"
+          ],
+          "virtual": [
+            "us-east-1"
+          ]
+        }
+      }
+    },
+    {
+      "id": "store.list",
+      "title": "List objects (ListObjectsV2)",
+      "status": "PASS",
+      "detail": "listed your folder (10 objects)",
+      "required": true,
+      "notes": [],
+      "data": {}
+    },
+    {
+      "id": "store.putgetdelete",
+      "title": "Put, get and delete an object",
+      "status": "PASS",
+      "detail": "an object was written, read back identical and deleted",
+      "required": true,
+      "notes": [],
+      "data": {}
+    },
+    {
+      "id": "store.batch_delete",
+      "title": "Batch delete",
+      "status": "PASS",
+      "detail": "DeleteObjects removed 3 objects in one call",
+      "required": false,
+      "notes": [],
+      "data": {}
+    },
+    {
+      "id": "store.retention",
+      "title": "Object lock and versioning",
+      "status": "INFO",
+      "detail": "object lock: not reported (NotImplemented); versioning: never enabled",
+      "required": false,
+      "notes": [],
+      "data": {
+        "object_lock": "not reported (NotImplemented)",
+        "versioning": "never enabled"
+      }
+    },
+    {
+      "id": "zetaris.connect",
+      "title": "Connect to Zetaris and run SELECT 1",
+      "status": "PASS",
+      "detail": "connected over JDBC",
+      "required": true,
+      "notes": [],
+      "data": {}
+    },
+    {
+      "id": "zetaris.usl",
+      "title": "The sic_edgar_usl USL is present",
+      "status": "PASS",
+      "detail": "sic_code: 1,005 rows, company: 7 rows",
+      "required": true,
+      "notes": [],
+      "data": {
+        "sic_code": 1005,
+        "company": 7
+      }
+    },
+    {
+      "id": "zetaris.setting",
+      "title": "Create a storage setting",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "required": true,
+      "notes": [],
+      "data": {}
+    },
+    {
+      "id": "materialize.sic_code",
+      "title": "MATERIALIZE USL TABLE sic_code",
+      "status": "PASS",
+      "detail": "the statement returned SUCCESS",
+      "required": true,
+      "notes": [],
+      "data": {}
+    },
+    {
+      "id": "materialize.company",
+      "title": "MATERIALIZE USL TABLE company",
+      "status": "PASS",
+      "detail": "the statement returned SUCCESS",
+      "required": true,
+      "notes": [],
+      "data": {}
+    },
+    {
+      "id": "parquet.sic_code",
+      "title": "Parquet files for sic_code are readable",
+      "status": "PASS",
+      "detail": "1 file(s), 1,005 rows, 8 columns",
+      "required": true,
+      "notes": [],
+      "data": {
+        "files": 1,
+        "rows": 1005,
+        "columns": [
+          "sic_code",
+          "description",
+          "division",
+          "division_desc",
+          "major_group",
+          "major_group_desc",
+          "industry_group",
+          "industry_group_desc"
+        ]
+      }
+    },
+    {
+      "id": "parquet.company",
+      "title": "Parquet files for company are readable",
+      "status": "PASS",
+      "detail": "7 file(s), 7 rows, 4 columns",
+      "required": true,
+      "notes": [],
+      "data": {
+        "files": 7,
+        "rows": 7,
+        "columns": [
+          "cik",
+          "entity_name",
+          "sic",
+          "sic_description_edgar"
+        ]
+      }
+    },
+    {
+      "id": "chain.sic_code",
+      "title": "sic_code: row counts equal, API to Parquet",
+      "status": "PASS",
+      "detail": "every stage matched",
+      "required": true,
+      "notes": [],
+      "data": {
+        "stages": [
+          {
+            "stage": "1a company-dns API V3 (live)",
+            "rows": "1,005",
+            "result": "PASS  reference count"
+          },
+          {
+            "stage": "1b company-dns API V4 (live)",
+            "rows": "1,005",
+            "result": "PASS"
+          },
+          {
+            "stage": "2  Lightning REST table",
+            "rows": "1",
+            "result": "INFO  holds the whole API response as one JSON row"
+          },
+          {
+            "stage": "3  SchemaStore view sic_codes_table",
+            "rows": "1,005",
+            "result": "PASS"
+          },
+          {
+            "stage": "4  USL table sic_code",
+            "rows": "1,005",
+            "result": "PASS"
+          },
+          {
+            "stage": "API V3 codes vs view codes",
+            "rows": "",
+            "result": "PASS  identical"
+          },
+          {
+            "stage": "view codes vs USL codes",
+            "rows": "",
+            "result": "PASS  identical"
+          },
+          {
+            "stage": "5  Parquet  usl-test-<user>/usl_demo/sic_edgar_usl/sic_code",
+            "rows": "1,005",
+            "result": "PASS"
+          },
+          {
+            "stage": "USL rows vs Parquet rows (8 columns)",
+            "rows": "",
+            "result": "PASS  identical"
+          }
+        ]
+      }
+    },
+    {
+      "id": "chain.company",
+      "title": "company: row counts equal, API to Parquet",
+      "status": "PASS",
+      "detail": "every stage matched",
+      "required": true,
+      "notes": [],
+      "data": {
+        "stages": [
+          {
+            "stage": "1  SEC EDGAR submissions API (live)",
+            "rows": "7",
+            "result": "PASS  7 CIKs from 11_edgar_company_profiles_create.sql"
+          },
+          {
+            "stage": "2  Lightning REST tables (7)",
+            "rows": "7",
+            "result": "INFO  one JSON document each: [1, 1, 1, 1, 1, 1, 1]"
+          },
+          {
+            "stage": "3  SchemaStore view all_companies_profile_table",
+            "rows": "6",
+            "result": "PASS  omits 1 company with SIC not in sic_code: ['0000051143']"
+          },
+          {
+            "stage": "4  USL table company",
+            "rows": "7",
+            "result": "PASS"
+          },
+          {
+            "stage": "API CIKs vs USL CIKs",
+            "rows": "",
+            "result": "PASS  identical"
+          },
+          {
+            "stage": "API (cik, name, sic) vs USL",
+            "rows": "",
+            "result": "PASS  identical"
+          },
+          {
+            "stage": "expected view CIKs vs view CIKs",
+            "rows": "",
+            "result": "PASS  identical"
+          },
+          {
+            "stage": "5  Parquet  usl-test-<user>/usl_demo/sic_edgar_usl/company",
+            "rows": "7",
+            "result": "PASS"
+          },
+          {
+            "stage": "USL rows vs Parquet rows (4 columns)",
+            "rows": "",
+            "result": "PASS  identical"
+          }
+        ]
+      }
+    },
+    {
+      "id": "zetaris.setting_removed",
+      "title": "Remove the storage setting this run created",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "required": false,
+      "notes": [],
+      "data": {}
+    },
+    {
+      "id": "cleanup",
+      "title": "Clear your folder in the bucket",
+      "status": "SKIP",
+      "detail": "not requested: 10 object(s), 52,699 bytes would be deleted. Run with --cleanup.",
+      "required": false,
+      "notes": [],
+      "data": {}
+    }
+  ],
+  "observations": [
+    "company was written as 7 Parquet files (one per source query); that is expected for a UNION ALL."
+  ]
+}

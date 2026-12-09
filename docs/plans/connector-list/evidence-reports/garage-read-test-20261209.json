@@ -1,0 +1,76 @@
+{
+ "started": "2026-12-09T15:10:15Z",
+ "checks": [
+  {
+   "check": "Parquet footer, sic_code (boto3 + pyarrow, not Zetaris)",
+   "status": "PASS",
+   "detail": "1 file(s), 1005 rows, 8 columns"
+  },
+  {
+   "check": "Parquet footer, company (boto3 + pyarrow, not Zetaris)",
+   "status": "PASS",
+   "detail": "7 file(s), 7 rows, 4 columns"
+  },
+  {
+   "check": "Zetaris connection",
+   "status": "PASS",
+   "detail": "SELECT 1"
+  },
+  {
+   "check": "Create test database",
+   "status": "PASS",
+   "detail": "GARAGE_READTEST"
+  },
+  {
+   "check": "CREATE LIGHTNING FILESTORE TABLE sic_code on the Garage path",
+   "status": "PASS",
+   "detail": "registered"
+  },
+  {
+   "check": "DESCRIBE sic_code",
+   "status": "PASS",
+   "detail": "8 columns; names match footer: True"
+  },
+  {
+   "check": "SELECT COUNT(*) sic_code through Zetaris",
+   "status": "PASS",
+   "detail": "Zetaris 1005 vs Parquet footer 1005"
+  },
+  {
+   "check": "SELECT * LIMIT 5 sic_code",
+   "status": "PASS",
+   "detail": "5 rows"
+  },
+  {
+   "check": "CREATE LIGHTNING FILESTORE TABLE company on the Garage path",
+   "status": "PASS",
+   "detail": "registered"
+  },
+  {
+   "check": "DESCRIBE company",
+   "status": "PASS",
+   "detail": "4 columns; names match footer: True"
+  },
+  {
+   "check": "SELECT COUNT(*) company through Zetaris",
+   "status": "PASS",
+   "detail": "Zetaris 7 vs Parquet footer 7"
+  },
+  {
+   "check": "SELECT * LIMIT 5 company",
+   "status": "PASS",
+   "detail": "5 rows"
+  },
+  {
+   "check": "sic_code values identical, Zetaris vs Parquet",
+   "status": "PASS",
+   "detail": "1005 vs 1005 codes"
+  },
+  {
+   "check": "Cleanup: drop test database",
+   "status": "PASS",
+   "detail": "GARAGE_READTEST"
+  }
+ ],
+ "result": "PASS"
+}
