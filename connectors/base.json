@@ -268,7 +268,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://iceberg.apache.org/",
-   "logo_url": "",
+   "logo_url": "https://iceberg.apache.org/assets/images/favicon-96x96.png",
    "notes": "OSS doc build-open-lakehouse-using-apache-iceberg.md notes open lakehouses generically 'utilize Apache Spark or Trino as a Query Engine' -- this is a general statement about the open-lakehouse ecosystem, not a documented claim that Zetaris/Lightning itself can run on Trino. PrestoDB does have its own native iceberg connector, so under the OR-support policy Iceberg is doubly covered (Spark AND PrestoDB).",
    "doc_url": "",
    "evidence": [
@@ -353,7 +353,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://zeppelin.apache.org/",
-   "logo_url": "",
+   "logo_url": "https://zeppelin.apache.org/assets/themes/zeppelin/img/favicon/apple-touch-icon.png",
    "notes": "Driver class com.zetaris.lightning.jdbc.LightningDriver; URL jdbc:zetaris:lightning@[host]:[port].",
    "doc_url": "",
    "evidence": [
@@ -388,7 +388,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://avro.apache.org/",
-   "logo_url": "",
+   "logo_url": "https://cdn.simpleicons.org/apacheavro",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -661,7 +661,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.dataiku.com/",
-   "logo_url": "",
+   "logo_url": "https://cdn.simpleicons.org/dataiku",
    "notes": "Driver class com.zetaris.lightning.jdbc.LightningDriver; SQL dialect set to Hive.",
    "doc_url": "",
    "evidence": [
@@ -1176,7 +1176,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.hitachivantara.com/en-us/products/storage-platforms/object-storage",
-   "logo_url": "",
+   "logo_url": "https://cdn.simpleicons.org/hitachi",
    "notes": "Queried via SQL or Spark using HCP credentials and an s3a:// path. The same kbase article also documents a Data Lake Warehouse (Iceberg lakehouse) connection whose storage path is a folder inside the HCP bucket.",
    "doc_url": "",
    "evidence": [
@@ -2084,7 +2084,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.sap.com/products/technology-platform/hana.html",
-   "logo_url": "",
+   "logo_url": "https://cdn.simpleicons.org/sap",
    "notes": "Listed as \"HANA\" in OSS docs. PrestoDB has its own native hana connector (0.290+); OR-policy: already covered via Spark.",
    "doc_url": "",
    "evidence": [
@@ -2324,7 +2324,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.vcinity.io/",
-   "logo_url": "",
+   "logo_url": "https://vcinity.io/wp-content/uploads/2022/03/cropped-favicon.png",
    "notes": "Supports terabyte-to-petabyte transfers between cloud and on-prem lakehouses.",
    "doc_url": "",
    "evidence": [
@@ -2441,46 +2441,6 @@
    ]
   },
   {
-   "hs_id": "220647902781",
-   "hs_path": "spark-python-data-source-api-generic-bring-your-own-connector",
-   "hs_created_at": "2026-08-29 23:16:26",
-   "hs_name": "Spark Python Data Source API (generic, bring-your-own connector)",
-   "hs_child_table_id": "0",
-   "hs_updated_at": "2026-08-29 23:16:26",
-   "connector": "Spark Python Data Source API (generic, bring-your-own connector)",
-   "category": "Generic Protocol",
-   "data_type": "N/A",
-   "content_type": "N/A",
-   "direction": "Source and Sink (DSv2 read AND write are both part of the API, including streaming)",
-   "wire_protocol": "Python (Arrow-based I/O) -- in-process, not a network protocol",
-   "initiator": "Spark",
-   "product_edition": "Roadmap (requires Spark upgrade beyond 3.5.3 -- new in Spark 4.0.0, does not exist in 3.5.x)",
-   "versions": "New in Spark 4.0.0; absent from Spark 3.5.x (our current 3.5.3)",
-   "status": "Roadmap",
-   "roadmap_tier": "P3",
-   "data_source_url": "https://spark.apache.org/docs/latest/api/python/tutorial/sql/python_data_source.html",
-   "logo_url": "https://cdn.simpleicons.org/apachespark",
-   "notes": "Lets developers implement custom batch AND streaming data sources entirely in Python -- no JVM/Scala code or JDBC driver required -- with Arrow-based I/O, filter pushdown, and DSv2 write support (added incrementally through 4.0 and 4.1). This is the Spark-side analog of the OSS 'Generic JDBC (bring-your-own driver)' and the PrestoDB 'Thrift Connector (generic)' rows already on this matrix, and would meaningfully lower the bar for adding long-tail/customer-specific sources (Python-only SaaS clients, proprietary REST APIs, etc.) without a JVM driver. Confirmed absent from Spark 3.5.x by checking the 3.5-series release notes and migration guide, which do not mention it; first appears in the 4.0.0 release notes.",
-   "doc_url": "",
-   "evidence": [
-    {
-     "kind": "vendor",
-     "url": "https://spark.apache.org/releases/spark-release-4-0-0.html",
-     "title": "Spark 4.0.0 release notes -- SPARK-44076 SPIP: Python Data Source API"
-    },
-    {
-     "kind": "vendor",
-     "url": "https://www.databricks.com/blog/introducing-apache-spark-40",
-     "title": "Introducing Apache Spark 4.0 (Databricks blog)"
-    },
-    {
-     "kind": "vendor",
-     "url": "https://spark.apache.org/releases/spark-release-4.1.0.html",
-     "title": "Spark 4.1.0 release notes -- filter pushdown + streaming Arrow writer added to the API"
-    }
-   ]
-  },
-  {
    "hs_id": "",
    "hs_path": "sec-edgar-apis",
    "hs_created_at": "",
@@ -2568,7 +2528,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://pokeapi.co/",
-   "logo_url": "",
+   "logo_url": "https://pokeapi.co/favicon.svg",
    "notes": "BSD-3-Clause API code; fair use, cache responses. Nested-JSON example. Pokemon names are Nintendo trademarks, so use for technical demos only.",
    "doc_url": "",
    "open_data": [
@@ -2601,7 +2561,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://openfoodfacts.github.io/openfoodfacts-server/api/",
-   "logo_url": "",
+   "logo_url": "https://static.openfoodfacts.org/images/logos/off-logo-favicon-light.png",
    "notes": "ODbL (attribute, share alike). Send a custom User-Agent; endpoint rate limits apply.",
    "doc_url": "",
    "open_data": [
@@ -2667,7 +2627,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://api.nasa.gov/",
-   "logo_url": "",
+   "logo_url": "https://cdn.simpleicons.org/nasa",
    "notes": "Public domain. DEMO_KEY: 30 requests/hour, 50/day per IP. DONKI (space weather) is a documented known-to-fail case: NASA's gateway returned HTTP 503, also outside Zetaris.",
    "doc_url": "",
    "open_data": [
@@ -2911,7 +2871,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://cloud.google.com/storage",
-   "logo_url": "",
+   "logo_url": "https://cdn.simpleicons.org/googlecloud",
    "notes": "Named as a File Source storage provider in the current kbase overview.",
    "doc_url": "",
    "evidence": [
@@ -2951,7 +2911,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.unitycatalog.io/",
-   "logo_url": "",
+   "logo_url": "https://www.unitycatalog.io/apple-touch-icon.png",
    "notes": "A separate Register Data Source type in the current kbase overview: catalog alias, catalog name, URI, optional token.",
    "doc_url": "",
    "evidence": [
@@ -2981,7 +2941,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://cloud.google.com/secret-manager",
-   "logo_url": "",
+   "logo_url": "https://cdn.simpleicons.org/googlecloud",
    "notes": "Lets users register sources without typing passwords. Release note and overview only; no how-to.",
    "doc_url": "",
    "evidence": [
