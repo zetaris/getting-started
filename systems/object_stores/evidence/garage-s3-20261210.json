@@ -20,7 +20,7 @@
     "sink": "PASS"
   },
   "result": "PASS",
-  "triage": "needs-triage",
+  "triage": "verified",
   "issue": "https://github.com/zetaris/getting-started/issues/47",
   "reports": [
     "deuxfleurs-garage-20261210-040009"

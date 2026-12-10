@@ -20,7 +20,7 @@
     "sink": "PASS"
   },
   "result": "PASS",
-  "triage": "needs-triage",
+  "triage": "verified",
   "issue": "https://github.com/zetaris/getting-started/issues/48",
   "reports": [
     "rustfs-20261210-035157"
