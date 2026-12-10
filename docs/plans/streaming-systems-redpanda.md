@@ -118,6 +118,27 @@ Built like the object store kit, and no larger than it needs to be:
 - **Onboarding facts.** System, version, license text and date, deployment, Kafka API versions, security protocol, Zetaris version and channel.
 - **Not in the first cut.** TLS and SASL variants, Avro, schema registries, managed services, and a partner package. Add them only when a real run needs them.
 
+### The test chain (design, 10 December 2026)
+
+Zetaris cannot write to Kafka, so the harness puts the data on the topic and Zetaris reads it out.
+
+1. **REST to topic (harness).** Fetch a public REST feed once, keep the snapshot, and replay it as IoT-shaped JSON: `id` (sequence), `device_id`, `ts`, `metric`, `value`. A snapshot makes counts reproducible; a live feed drifts and rate-limits. Candidate: the Singapore real-time PM2.5 readings already in `open_data/`. Fallback: a synthetic generator.
+2. **Topic to Zetaris.** Register the streaming source and start the continuous query **before** producing, since the reader may start from the latest offset. Then produce a second batch to show it keeps up.
+3. **Zetaris to object storage.** The query writes Parquet to an `s3a://` path on a store already tested (Garage or RustFS). This reuses the object store results and tests the S3 credentials in `OUTPUT_OPTIONS`, which the local-path run did not.
+4. **Back out through Zetaris.** Register the Parquet folder as a filestore table (as `read_materialized.py` does) and compare.
+
+At every hop three numbers must match: row count, distinct ids and id sum. Also recorded: broker version and license text with its date, the Kafka API versions the broker accepts, the Kafka client Zetaris uses (3.9.2), and time from produce to first row (INFO).
+
+**Claims.** `source` PASS or FAIL from the chain. `sink` is FAIL ("not offered") and stays in the report as a permanent INFO probe of `OUTPUT_FORMAT KAFKA`, so the day Zetaris switches it on shows up.
+
+**Producer decision (agreed 10 December 2026): use a real Kafka client.** Redpanda's HTTP Proxy let the experiment skip one, but Nisshi and AutoMQ have no proxy, and a kit has to work for every broker. The kit uses `kafka-python` (3.0.13 on PyPI) in its own `.venv`, as the object store kit does for `boto3` and `pyarrow`. The experiment folder already has it (`produce.py --mode client`).
+
+**Cleanup is longer than for objects:** stop the continuous query, drop the source, delete the topic, then delete the output objects.
+
+**Left out of the first cut:** TLS and SASL, Avro and schema registries, transactions, Zetaris pipelines as a destination, and partner packaging.
+
+We build `systems/streaming/` after the Nisshi and AutoMQ runs, because they show how much the kit must flex between brokers.
+
 ## What this does not decide
 
 - Whether to test Apache Kafka and a second open source system (Nisshi, AutoMQ) after Redpanda. Probably yes, with the same kit, to give the list a baseline.
