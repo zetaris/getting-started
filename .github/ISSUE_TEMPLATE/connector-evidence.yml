@@ -1,0 +1,96 @@
+name: Connector evidence
+description: Report a tested result for a Zetaris connector (source, sink, or both) so it can be triaged and verified.
+title: "Connector evidence: <connector>, <source|sink|both>, Zetaris <version>"
+labels: ["connector-evidence", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One issue per connector and Zetaris version. Attach the harness report files, not pasted logs.
+        Never paste keys, passwords, tokens, bucket names, internal hostnames or endpoints. The report holds none of these; run the harness leak check before attaching.
+  - type: input
+    id: connector
+    attributes:
+      label: Connector
+      description: The slug used in the connector list (for example `garage-s3`).
+    validations:
+      required: true
+  - type: dropdown
+    id: claim
+    attributes:
+      label: What the evidence supports
+      options:
+        - Source (Zetaris reads from it)
+        - Sink (Zetaris writes to it)
+        - Source and sink
+        - Client (a tool or language calls Zetaris)
+        - Other, explained below
+    validations:
+      required: true
+  - type: input
+    id: zetaris
+    attributes:
+      label: Zetaris version and edition
+      description: For example `2.4.3.1, Platform, local Docker`, or the Lightning OSS release.
+    validations:
+      required: true
+  - type: dropdown
+    id: engine
+    attributes:
+      label: Engine
+      options: [Spark, Presto, Both, Not stated]
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: Connected system and version
+      description: Product, version and how it is deployed (for example `Garage 1.x, single node, LAN`).
+    validations:
+      required: true
+  - type: dropdown
+    id: channel
+    attributes:
+      label: Channel used
+      options: [JDBC, REST, GUI, Other]
+    validations:
+      required: true
+  - type: input
+    id: harness
+    attributes:
+      label: Harness and version
+      description: Kit name and git SHA or release, or "manual" if no harness was used.
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Overall result
+      options: [PASS, FAIL, INCOMPLETE]
+    validations:
+      required: true
+  - type: textarea
+    id: reports
+    attributes:
+      label: Reports
+      description: Drag in the `.md` and `.json` report files. Say which check proves the source claim and which proves the sink claim.
+    validations:
+      required: true
+  - type: textarea
+    id: workarounds
+    attributes:
+      label: Settings or workarounds that were needed
+      description: Anything that was not the documented default (region, addressing style, inline credentials, driver options).
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before submitting
+      options:
+        - label: The attached reports passed the leak check and contain no secrets, bucket names or private endpoints.
+          required: true
+        - label: I ran this against my own test data or a public dataset.
+          required: true

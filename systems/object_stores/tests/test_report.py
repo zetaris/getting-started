@@ -213,9 +213,10 @@ class Res:
 class FakeChannel:
     name = "jdbc"
 
-    def __init__(self, counts=None, materialize="SUCCESS", boom=None):
+    def __init__(self, counts=None, materialize="SUCCESS", boom=None, read_count=1, read_values=("1",), read_boom=None):
         self.counts = counts if counts is not None else {"sic_code": 1005, "company": 7}
         self.materialize, self.boom, self.closed, self.sql = materialize, boom, False, []
+        self.read_count, self.read_values, self.read_boom = read_count, read_values, read_boom
 
     def run(self, sql, limit=100):
         self.sql.append(sql)
@@ -223,6 +224,18 @@ class FakeChannel:
             raise self.boom
         if sql.startswith("SELECT 1"):
             return Res([[1]])
+        if "ZREAD_" in sql:  # the read-back through Zetaris; the fake Parquet has one row, columns a and b
+            if self.read_boom and sql.startswith("CREATE LIGHTNING FILESTORE"):
+                raise self.read_boom
+            if sql.startswith("DESCRIBE"):
+                return Res([["a", "string"], ["b", "string"]])
+            if sql.startswith("SELECT COUNT(*)"):
+                return Res([[self.read_count]])
+            if sql.startswith("SELECT a FROM"):
+                return Res([[v] for v in self.read_values])
+            if sql.startswith("SELECT * FROM"):
+                return Res([["1", "2"]])
+            return Res([])  # CREATE and DROP
         if sql.startswith("SELECT COUNT(*)"):
             return Res([[self.counts[sql.rsplit(".", 1)[1]]]])
         if sql.startswith("MATERIALIZE"):
@@ -265,8 +278,10 @@ class ZetarisChecks(unittest.TestCase):
     def test_all_good(self):
         r, ch, api = self.run_z()
         for id_ in ("zetaris.connect", "zetaris.usl", "zetaris.setting", "materialize.sic_code", "materialize.company",
-                    "parquet.sic_code", "parquet.company", "chain.sic_code", "chain.company", "zetaris.setting_removed"):
+                    "parquet.sic_code", "parquet.company", "chain.sic_code", "chain.company", "zetaris.setting_removed",
+                    "read.sic_code", "read.company", "read.cleanup"):
             self.assertEqual(status(r, id_), "PASS", id_)
+        self.assertEqual(r.claims(), {"source": "PASS", "sink": "PASS"})
         self.assertEqual(api.calls, [("POST", "/storage-setting"), ("DELETE", "/storage-setting/abc-123")])
         self.assertTrue(ch.closed)
         self.assertEqual(sum(1 for s in ch.sql if s.startswith("MATERIALIZE")), 2)
@@ -297,6 +312,43 @@ class ZetarisChecks(unittest.TestCase):
         r, _, _ = self.run_z(channel=FakeChannel(materialize="Error"))
         self.assertEqual(status(r, "materialize.sic_code"), "FAIL")
         self.assertEqual(status(r, "chain.sic_code"), "PASS")
+
+    def test_read_back_registers_the_materialized_path_and_drops_its_database(self):
+        r, ch, _ = self.run_z()
+        reg = [s for s in ch.sql if s.startswith("CREATE LIGHTNING FILESTORE TABLE")]
+        self.assertEqual(len(reg), 2)
+        self.assertIn('PATH "s3a://fake-bucket-0003/t-folder-9/usl_demo/sic_edgar_usl/sic_code"', reg[0])
+        self.assertIn("FORMAT PARQUET", reg[0])
+        self.assertTrue(any(s.startswith("DROP LIGHTNING DATABASE ZREAD_") for s in ch.sql))
+        self.assertEqual(r.get("read.sic_code").data["steps"], {"registered": True, "schema": True, "count": True, "values": True, "select": True})
+
+    def test_read_back_count_mismatch_fails_and_still_cleans_up(self):
+        r, ch, _ = self.run_z(channel=FakeChannel(read_count=2))
+        self.assertEqual(status(r, "read.sic_code"), "FAIL")
+        self.assertIn("COUNT(*) 2 vs Parquet 1", r.get("read.sic_code").detail)
+        self.assertEqual(r.claims()["source"], "FAIL")
+        self.assertEqual(r.claims()["sink"], "PASS")
+        self.assertEqual(status(r, "read.cleanup"), "PASS")
+
+    def test_read_back_value_difference_fails(self):
+        r, _, _ = self.run_z(channel=FakeChannel(read_values=("9",)))
+        self.assertEqual(status(r, "read.company"), "FAIL")
+        self.assertFalse(r.get("read.company").data["steps"]["values"])
+
+    def test_read_back_error_does_not_show_the_credentials(self):
+        boom = RuntimeError("denied for AKIAFAKE00000001 with fakesecret/0002 at https://s3.fake-store.example:9021")
+        r, _, _ = self.run_z(channel=FakeChannel(read_boom=boom))
+        self.assertEqual(status(r, "read.sic_code"), "FAIL")
+        d = r.get("read.sic_code").detail
+        for secret in ("AKIAFAKE00000001", "fakesecret/0002", "s3.fake-store.example"):
+            self.assertNotIn(secret, d)
+
+    def test_read_back_is_skipped_when_the_write_failed(self):
+        r, ch, _ = self.run_z(channel=FakeChannel(materialize="Error"))
+        self.assertEqual(status(r, "read.sic_code"), "SKIP")
+        self.assertTrue(r.get("read.sic_code").required)
+        self.assertFalse(any("ZREAD_" in s for s in ch.sql))
+        self.assertEqual(r.claims(), {"source": "UNTESTED", "sink": "FAIL"})
 
     def test_no_parquet_found(self):
         r, _, _ = self.run_z(parquet=False)
@@ -361,6 +413,24 @@ class Orchestration(unittest.TestCase):
         self.assertEqual(status(rep, "materialize.sic_code"), "SKIP")
         self.assertFalse(rep.get("materialize.sic_code").required)
         self.assertEqual(rep.store["name"], "StoreX")
+        self.assertEqual(rep.claims(), {"source": "UNTESTED", "sink": "UNTESTED"})
+        self.assertEqual(rep.store["version"], "not stated")
+
+    def test_the_store_version_comes_from_the_settings(self):
+        rep = rp.build_report(settings(), names={"S3_STORE_VERSION": "2.1.0"}, folder=FOLDER, usl=rp.DEFAULT_USL, verify=True,
+                              do_cleanup=False, store_only=True, attempts_fn=lambda st, v: attempts(client=FakeS3()))
+        self.assertEqual(rep.store["version"], "2.1.0")
+
+    def test_environment_records_the_zetaris_version(self):
+        api = lambda method, path, body=None: (200, {"apiVersion": {"version": "9.9.9", "commitHash": "abc"}, "driverVersion": {"version": "9.9.8"}})
+        env = rp.environment(api_call=api, store_version="2.1.0", channel="jdbc")
+        self.assertEqual(env["zetaris"]["version"], "9.9.9")
+        self.assertEqual(env["zetaris"]["driver_version"], "9.9.8")
+        self.assertEqual((env["store_version"], env["channel"]), ("2.1.0", "jdbc"))
+        bad = rp.environment(api_call=lambda *a, **k: (401, "no"))
+        self.assertEqual(bad["zetaris"]["version"], "unknown")
+        self.assertIn("401", bad["zetaris"]["note"])
+        self.assertEqual(rp.environment()["zetaris"]["version"], "not asked")
 
     def test_unreachable_bucket_skips_zetaris_and_fails(self):
         rep = rp.build_report(settings(), names={}, folder=FOLDER, usl=rp.DEFAULT_USL, verify=True, do_cleanup=True, store_only=False,

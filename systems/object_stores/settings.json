@@ -229,6 +229,17 @@
       "bake": true
     },
     {
+      "name": "S3_STORE_VERSION",
+      "group": "display",
+      "secret": false,
+      "required": false,
+      "default": null,
+      "audience": "user",
+      "placeholder": "<store version>",
+      "description": "Version of the object store you tested, recorded in the report and the evidence record so a result can be tied to a release. Blank records it as not stated.",
+      "bake": true
+    },
+    {
       "name": "PACKAGE_PARTNER",
       "group": "package",
       "secret": false,

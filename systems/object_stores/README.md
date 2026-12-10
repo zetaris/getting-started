@@ -30,6 +30,7 @@ Set these in `.env.local` (gitignored). The scripts never print the keys. The ta
 | `S3_STORAGE_SETTING_ID` | no | no |  | The Zetaris storage setting id, so materialize_usl_table.py does not need --setting-id. |
 | `S3_STORE_VENDOR` | no | no |  | Vendor of the object store, shown in the viewer and the documents. Blank leaves it out. |
 | `S3_STORE_PRODUCT` | no | no |  | Product name of the object store, shown in the viewer and the documents. Blank shows a generic name. |
+| `S3_STORE_VERSION` | no | no |  | Version of the object store you tested, recorded in the report and the evidence record so a result can be tied to a release. Blank records it as not stated. |
 <!-- settings-table:end -->
 
 Install the helpers in the venv:
@@ -46,13 +47,15 @@ After editing `settings.json`, run `python3 systems/object_stores/scripts/settin
 | `materialize_usl_table.py` | Builds and runs `MATERIALIZE USL TABLE ... TO STORAGE (...)` from your settings. `--dry-run` prints it with the credentials masked. | Parquet files in your folder |
 | `verify_bucket.py` | Lists your folder (or a prefix you name) and reads Parquet row counts and schemas. | No |
 | `verify_chain.py` | Checks the SIC and EDGAR data end to end: live source API, Lightning view, USL table and Parquet files. | No |
+| `read_materialized.py` | Reads the materialized tables back **through Zetaris**: registers each folder as a filestore table, then compares `DESCRIBE`, `COUNT(*)` and the first column with the Parquet files. `--dry-run` prints the statements with the credentials masked. | A temporary Lightning database, dropped afterwards (`--keep` leaves it) |
 | `cleanup_bucket.py` | Deletes the objects the test wrote. Dry run by default; `--yes` deletes. Only touches the folders you name (default: your own folder) and refuses an empty prefix. | Deletes, with `--yes` |
 
 ### Helpers
 
 | File | What it is |
 |---|---|
-| `report.py` | Runs the probe, storage setting, materialization, chain check and cleanup in order and writes a PASS/FAIL report (JSON and Markdown) you can send back. See "The conformance report" below. |
+| `report.py` | Runs the probe, storage setting, materialization, chain check, read-back through Zetaris and cleanup in order and writes a PASS/FAIL report (JSON and Markdown) you can send back. See "The conformance report" below. |
+| `evidence.py` | Turns a report into an evidence record and a connector-evidence issue (`record`, `issue`). Dry run unless you pass `--submit`. See "Reporting the result" below. |
 | `leaks.py` | Finds values from `.env.local` that must never appear in something you hand to someone else. Used by `report.py`. |
 | `s3_settings.py` | Reads the settings above and builds the S3 client, so every script uses the same addressing style, region and CA trust. |
 | `settings_docs.py` | Repository only. Generates `.env.example` and the settings table from `settings.json`, and checks for drift. | <!--repo-only-->
@@ -79,13 +82,27 @@ It needs the USL from HOWTO step 5 (except with `--store-only`) and takes about 
 | Object store | bucket reachable; TLS trusted; addressing style; region name; list; put, get and delete; batch delete (INFO if only single deletes work); object lock and versioning (INFO) |
 | Zetaris | connection; the `sic_edgar_usl` USL present; a storage setting created (and removed again afterwards) |
 | The data | `MATERIALIZE USL TABLE` for `sic_code` and `company`; the Parquet files read back; the row counts equal at every stage from the source API to the Parquet file |
+| Read back through Zetaris | each materialized folder registered as a filestore table; `DESCRIBE`, `COUNT(*)` and the first column equal the Parquet files; a bounded `SELECT`; the test database dropped |
 | Cleanup | your own folder cleared, only with `--cleanup` |
 
 A failure that makes later steps meaningless (no connection to the bucket, no Zetaris, no USL) stops them, and they are recorded as SKIP. Anything unexpected goes under "observations". The result is **PASS**, **FAIL** (a required check failed) or **INCOMPLETE** (a required check was skipped); the exit code is 0, 1 or 3. It touches only your own folder, and only the objects it wrote or, with `--cleanup`, everything in that folder.
 
 It writes `reports/<store>-<date>-<time>.json`, the contract (a `schema_version`, the checks, the stages), and a `.md` rendered from it. `reports/` is gitignored. Load the JSON in the viewer's Proof tab to see it formatted; the file is read in your browser and goes nowhere.
 
+The report also records what a reader needs to place the result: the store's version (`S3_STORE_VERSION`), the Zetaris version the instance reports, the channel, the kit's version, the addressing style and region, and a `claims` block: `sink` is PASS when Zetaris wrote Parquet to the store and the files are readable, `source` is PASS when Zetaris read them back, and either is UNTESTED when its checks did not run.
+
 **The report is safe to send.** Keys, passwords, bucket, endpoint, folder, user agent, login name and home folder from `.env.local` are replaced by placeholders such as `<bucket>`, and the report is not written at all (exit code 2) if one is still found afterwards. The store is named only by `S3_STORE_VENDOR` and `S3_STORE_PRODUCT`.
+
+## Reporting the result
+
+A report proves one run. `evidence.py` turns it into the two things the project keeps, the same way for every store:
+
+```bash
+.venv/bin/python systems/object_stores/scripts/evidence.py record reports/<report>.json --connector <slug>
+.venv/bin/python systems/object_stores/scripts/evidence.py issue reports/<report>.json --connector <slug> --edition Platform --dry-run
+```
+
+`record` writes the small evidence record the connector list reads. `issue` prints the title, labels and body of a connector-evidence issue (the fields of `.github/ISSUE_TEMPLATE/connector-evidence.yml`, with the report inside); it posts nothing unless you pass `--submit`, and it refuses if the text holds a value from `.env.local` or a private address. `<slug>` is the connector's name in the connector list, for example `acme-s3`. The instance does not report its edition, so pass `--edition`.
 
 <!--repo-only-start-->
 ## Building a package for a partner
@@ -170,7 +187,7 @@ s3://<bucket>/<your folder>/usl_demo/<usl>/<table>/   materialized Parquet
   needs virtual-host style. The probe tells you which work. Region names are
   usually ignored by non-AWS stores.
 - **No SQL creates a storage setting.** Use `POST /storage-setting` (see
-  `storage_setting.py`). Creating one does not test connectivity.
+  `storage_setting.py`). On Zetaris 2.4.3.1 the endpoint checks the storage path before it saves, so a store that rejects the request (seen with a region name it did not accept) is refused with `Storage path is not accessible`. A saved setting still does not prove `MATERIALIZE` works: see the next item.
 - **`MATERIALIZE USL TABLE` ignores the saved setting's credentials.** With only
   `storageSettingId` it fails with `NoAuthWithAWSException: No AWS Credentials
   provided`. Extra top-level keys (`awsAccessKeyId` and so on) and `fs.s3a.*`

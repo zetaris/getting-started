@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "connector": "rustfs-s3",
+  "origin": "harness",
+  "system": {
+    "vendor": "RustFS",
+    "product": "RustFS",
+    "version": "1.0.7"
+  },
+  "zetaris": {
+    "version": "2.4.3.1",
+    "edition": "Platform",
+    "engine": null
+  },
+  "tested": "2026-12-09",
+  "channel": "jdbc",
+  "harness": "package d6f3dfd5983f",
+  "claims": {
+    "source": "PASS",
+    "sink": "PASS"
+  },
+  "result": "PASS",
+  "triage": "needs-triage",
+  "issue": "https://github.com/zetaris/getting-started/issues/48",
+  "reports": [
+    "rustfs-20261209-223002"
+  ],
+  "workarounds": [
+    "path-style addressing",
+    "region name us-east-1",
+    "plain http endpoint (the keys travel unencrypted)",
+    "S3 credentials inline in the MATERIALIZE statement (a storage-setting id alone is refused)",
+    "S3 credentials inline in the filestore table statement (a storage-setting id on the read path is not tested)"
+  ],
+  "summary": "Sink: MATERIALIZE USL TABLE wrote sic_code (1,005 rows) and company (7 rows) as Parquet; the files were read back directly and the row counts matched from the source API to the Parquet files. Source: filestore tables registered on those paths and read back through Zetaris for sic_code (1,005 rows) and company (7 rows); DESCRIBE, COUNT(*) and the first column matched the Parquet footers."
+}

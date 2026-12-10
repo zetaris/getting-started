@@ -174,7 +174,14 @@ def strip_repo_only(text: str) -> str:
 PATH_REF = re.compile(r"(?<![\w./<-])((?:scripts|systems|open_data|docs|website|reports|examples)/[A-Za-z0-9_./*<>{}-]*[A-Za-z0-9_])")
 PATH_CHECKED = (".md", ".py", ".html", ".json", ".txt", ".example")
 PATH_EXEMPT_FILES = {"MANIFEST.txt", "SHA256SUMS"}  # provenance: names the builder
-PATH_EXEMPT_REFS = {("scripts/zetaris_sql.py", "scripts/requirements.txt")}  # a branch that is only taken where the file exists
+PATH_EXEMPT_REFS = {
+    ("scripts/zetaris_sql.py", "scripts/requirements.txt"),  # a branch that is only taken where the file exists
+    # The shipped companion guide cites the worked examples in the full repository (the help app and the PUDL chart).
+    # They are examples to read there, not files the test needs, so the package does not carry them.
+    ("docs/guides/zetaris-lightning-sql-companion.md", "examples/help-app"),
+    ("docs/guides/zetaris-lightning-sql-companion.md", "examples/help-app/docs"),
+    ("docs/guides/zetaris-lightning-sql-companion.md", "examples/pudl-chart/query.sql"),
+}
 PATH_MADE_AT_RUN_TIME = ("reports",)  # written by report.py, not shipped
 
 

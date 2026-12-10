@@ -57,7 +57,7 @@ def _clean(label: str, value: str) -> str:
 def store_values(vendor: str = "", product: str = "") -> dict[str, str]:
     """The token values for a vendor and product, either of which may be empty."""
     v, p = _clean("S3_STORE_VENDOR", vendor), _clean("S3_STORE_PRODUCT", product)
-    joined = " ".join(x for x in (v, p) if x)
+    joined = v if v and v.lower() == p.lower() else " ".join(x for x in (v, p) if x)  # "Acme" and "Acme" read as one name
     label = joined if len(joined) <= MAX_LABEL else joined[: MAX_LABEL - 1].rstrip() + "\u2026"
     return {
         "STORE_VENDOR": v,

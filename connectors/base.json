@@ -1,0 +1,3031 @@
+{
+ "version": 1,
+ "about": "Curated pool: facts from kbase, Lightning OSS and vendor docs. Test outcomes come from open_data/manifest.json and systems/*/evidence/ at merge time.",
+ "connectors": [
+  {
+   "hs_id": "220647892752",
+   "hs_path": "amazon-redshift",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Amazon Redshift",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Amazon Redshift",
+   "category": "Cloud Data Warehouse",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (documented); write not evidenced",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark + PrestoDB",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "OSS tested driver 2.1.0.25",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://aws.amazon.com/redshift/",
+   "logo_url": "",
+   "notes": "PrestoDB has its own native redshift connector (0.290+); OR-policy: already covered via Spark.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/redshift",
+     "title": "AWS Redshift"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892753",
+   "hs_path": "amazon-s3",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Amazon S3",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Amazon S3",
+   "category": "Object / Cloud Storage",
+   "data_type": "N/A (storage backend)",
+   "content_type": "N/A",
+   "direction": "Source and Sink",
+   "wire_protocol": "S3 API (s3a://)",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://aws.amazon.com/s3/",
+   "logo_url": "",
+   "notes": "Serves both as a Lightning warehouse/metastore target and as a queryable file source; two kbase articles cover key-based and session-token-based auth.",
+   "doc_url": "",
+   "open_data": [
+    "noaa_ghcn",
+    "aws_public_blockchain",
+    "pudl",
+    "foursquare_places",
+    "overture_maps",
+    "ookla_speedtest",
+    "gbif"
+   ],
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/start-lightning-server.md",
+     "title": "start-lightning-server.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/iceberg_on_aws_s3.md",
+     "title": "iceberg_on_aws_s3.md"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/connection-to-aws-s3",
+     "title": "AWS S3"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/amazon-s3-storage",
+     "title": "How to connect to Amazon S3 (with session token)"
+    },
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/open_data/parquet_csv/parquet-csv-data-sources.md",
+     "title": "getting-started: Parquet & CSV data sources (verified live)"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892754",
+   "hs_path": "apache-airflow",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Apache Airflow",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Apache Airflow",
+   "category": "Orchestration Integration",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "N/A - orchestration, not a data source/sink",
+   "wire_protocol": "Python DAG scheduling of Zetaris scripts/objects",
+   "initiator": "N/A",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://airflow.apache.org/",
+   "logo_url": "https://cdn.simpleicons.org/apacheairflow",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/create-a-dag-for-scheduling-your-first-python-script",
+     "title": "Create a DAG for scheduling your first python script"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/migrating-data-objects-from-one-zetaris-instance-to-another-using-airflow",
+     "title": "Migrating Data Objects from one Zetaris instance to another using Airflow"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/version-control-in-zetaris-using-github-and-airflow",
+     "title": "Version Control In Zetaris using Github and Airflow"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892755",
+   "hs_path": "apache-derby",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Apache Derby",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Apache Derby",
+   "category": "RDBMS",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (listed, not walked through)",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "Tested version not specified in docs",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://db.apache.org/derby/",
+   "logo_url": "",
+   "notes": "No confident free logo URL located.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/release-notes.md",
+     "title": "release-notes.md ver 0.1"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892756",
+   "hs_path": "apache-hive",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Apache Hive",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Apache Hive",
+   "category": "Data Lake / Warehouse",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (documented); write not evidenced",
+   "wire_protocol": "JDBC (HiveServer2)",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Example references Hive 3.1.3; other versions supported via matching JDBC driver",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://hive.apache.org/",
+   "logo_url": "https://cdn.simpleicons.org/apachehive",
+   "notes": "Driver class org.apache.hive.jdbc.HiveDriver.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/hive",
+     "title": "Hive"
+    }
+   ]
+  },
+  {
+   "hs_id": "229883611306",
+   "hs_path": "garage-s3",
+   "hs_created_at": "2026-12-08 22:49:09",
+   "hs_name": "Garage S3",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-12-08 22:57:21",
+   "connector": "S3 Compatible",
+   "category": "Object / Cloud Storage",
+   "data_type": "N/A (storage backend)",
+   "content_type": "N/A",
+   "direction": "Not evidenced",
+   "wire_protocol": "S3 API (s3a://)",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://garagehq.deuxfleurs.fr",
+   "logo_url": "https://garagehq.deuxfleurs.fr/images/garage-logo-horizontal.svg",
+   "notes": "",
+   "doc_url": "",
+   "evidence": []
+  },
+  {
+   "hs_id": "",
+   "hs_path": "rustfs-s3",
+   "hs_created_at": "",
+   "hs_name": "RustFS S3",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "S3 Compatible",
+   "category": "Object / Cloud Storage",
+   "data_type": "N/A (storage backend)",
+   "content_type": "N/A",
+   "direction": "Not evidenced",
+   "wire_protocol": "S3 API (s3a://)",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://rustfs.com",
+   "logo_url": "",
+   "notes": "S3-compatible object store, Apache-2.0 licensed.",
+   "doc_url": "",
+   "evidence": []
+  },
+  {
+   "hs_id": "220647892757",
+   "hs_path": "apache-iceberg",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Apache Iceberg",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Apache Iceberg",
+   "category": "Data Lake / Table Format",
+   "data_type": "Structured",
+   "content_type": "application/vnd.apache.iceberg",
+   "direction": "Source and Sink (SELECT, CREATE TABLE AS, INSERT INTO, MERGE INTO all documented)",
+   "wire_protocol": "Storage-path connection (S3 / HDFS / local FS) via Hadoop-catalog config",
+   "initiator": "Spark + PrestoDB",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "OSS tested 1.4.2 (Spark 3.3), 1.4.3 (Spark 3.4/3.5)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://iceberg.apache.org/",
+   "logo_url": "",
+   "notes": "OSS doc build-open-lakehouse-using-apache-iceberg.md notes open lakehouses generically 'utilize Apache Spark or Trino as a Query Engine' -- this is a general statement about the open-lakehouse ecosystem, not a documented claim that Zetaris/Lightning itself can run on Trino. PrestoDB does have its own native iceberg connector, so under the OR-support policy Iceberg is doubly covered (Spark AND PrestoDB).",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/how_to_ingest_datasource.md",
+     "title": "how_to_ingest_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/iceberg_on_aws_s3.md",
+     "title": "iceberg_on_aws_s3.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/etl_in_iceberg_lakehouse.md",
+     "title": "etl_in_iceberg_lakehouse.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/build-open-lakehouse-using-apache-iceberg.md",
+     "title": "build-open-lakehouse-using-apache-iceberg.md"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/apache-iceberg",
+     "title": "Apache Iceberg"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892758",
+   "hs_path": "apache-kafka",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Apache Kafka",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Apache Kafka",
+   "category": "Streaming",
+   "data_type": "Semi-structured",
+   "content_type": "application/octet-stream (topic-dependent)",
+   "direction": "Source (consumer only; producer/sink not evidenced)",
+   "wire_protocol": "Kafka bootstrap protocol (port 9092) + SASL/PLAIN",
+   "initiator": "Spark + PrestoDB",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://kafka.apache.org/",
+   "logo_url": "https://cdn.simpleicons.org/apachekafka",
+   "notes": "Zetaris acts as a consumer, ingesting topic messages and persisting to formats like Parquet. PrestoDB has its own native kafka connector (0.290+); OR-policy: already covered via Spark.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/streaming-data-sources",
+     "title": "Streaming Data Sources"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892759",
+   "hs_path": "apache-zeppelin",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Apache Zeppelin",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Apache Zeppelin",
+   "category": "North-bound BI / Client Tool",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "N/A - client consumes Zetaris as a source",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark (server-side)",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Zetaris JDBC driver 2.1.0.10",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://zeppelin.apache.org/",
+   "logo_url": "",
+   "notes": "Driver class com.zetaris.lightning.jdbc.LightningDriver; URL jdbc:zetaris:lightning@[host]:[port].",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/zeppelin-to-zetaris",
+     "title": "Connect Apache Zeppelin to Zetaris"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/zeppelin-notebook-in-zetaris",
+     "title": "Zeppelin notebook in Zetaris"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892760",
+   "hs_path": "avro",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Avro",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Avro",
+   "category": "File Format",
+   "data_type": "Semi-structured",
+   "content_type": "application/vnd.apache.avro+binary",
+   "direction": "Source",
+   "wire_protocol": "File registration",
+   "initiator": "Spark",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://avro.apache.org/",
+   "logo_url": "",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/how_to_ingest_datasource.md",
+     "title": "how_to_ingest_datasource.md"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892761",
+   "hs_path": "aws-glue-metastore",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "AWS Glue Metastore",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "AWS Glue Metastore",
+   "category": "External Metastore",
+   "data_type": "N/A (metadata)",
+   "content_type": "N/A",
+   "direction": "Source (metadata)",
+   "wire_protocol": "IAM role-based auth (AWS)",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://aws.amazon.com/glue/",
+   "logo_url": "",
+   "notes": "Supports primary/secondary Glue instances via cross-account IAM trust; typically used within AWS/Kubernetes deployments.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/aws-glue",
+     "title": "AWS Glue metastore"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892762",
+   "hs_path": "azure-blob-storage",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Azure Blob Storage",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Azure Blob Storage",
+   "category": "Object / Cloud Storage",
+   "data_type": "N/A (storage backend)",
+   "content_type": "N/A",
+   "direction": "Source and Sink",
+   "wire_protocol": "WASBS",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://azure.microsoft.com/products/storage/blobs",
+   "logo_url": "",
+   "notes": "OSS release-notes v0.2 fixed a defect: \"can't ingest data sources in azure blob\".",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/start-lightning-server.md",
+     "title": "start-lightning-server.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/release-notes.md",
+     "title": "release-notes.md ver 0.2"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/azure-blob",
+     "title": "Azure Blob"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892763",
+   "hs_path": "azure-data-factory",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Azure Data Factory",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Azure Data Factory",
+   "category": "ETL / Pipeline Integration",
+   "data_type": "N/A (orchestration)",
+   "content_type": "N/A",
+   "direction": "N/A - orchestration tool that loads data into a Zetaris-virtualized target (e.g. MSSQL/RDS)",
+   "wire_protocol": "ADF pipeline -> RDBMS (indirect)",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://azure.microsoft.com/products/data-factory",
+   "logo_url": "",
+   "notes": "Example: an ADF delta-load pipeline filters and loads data into an RDS table that Lightning then virtualizes; ADF itself is not queried directly by Zetaris.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/accessing-the-data-from-azure-data-factory-data-pipeline-through-lightning",
+     "title": "Accessing the data from Azure Data Factory data pipeline through Lightning"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892764",
+   "hs_path": "azure-databricks",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Azure Databricks",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Azure Databricks",
+   "category": "Cloud Data Warehouse",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (documented); write not evidenced",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Databricks JDBC driver v2.6.5 or later required",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://azure.microsoft.com/products/databricks",
+   "logo_url": "https://cdn.simpleicons.org/databricks",
+   "notes": "Driver class com.databricks.client.jdbc.Driver; URL jdbc:databricks://<host>:<port>.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/azure-databricks",
+     "title": "Azure Databricks"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892765",
+   "hs_path": "collibra",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Collibra",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Collibra",
+   "category": "Data Governance",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (metadata); write not evidenced",
+   "wire_protocol": "REST API",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.collibra.com/",
+   "logo_url": "",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/collibra",
+     "title": "Collibra"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892766",
+   "hs_path": "csv",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "CSV",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "CSV",
+   "category": "File Format",
+   "data_type": "Structured",
+   "content_type": "text/csv",
+   "direction": "Source",
+   "wire_protocol": "File registration (local upload / S3 / Azure Blob path)",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.rfc-editor.org/rfc/rfc4180",
+   "logo_url": "",
+   "notes": "Options: header, inferSchema, path.",
+   "doc_url": "",
+   "open_data": [
+    "noaa_ghcn"
+   ],
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/how_to_ingest_datasource.md",
+     "title": "how_to_ingest_datasource.md"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/how-to-ccnnect-to-json-from-local-machine",
+     "title": "How to Connect to a json/csv file from local machine"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892767",
+   "hs_path": "datadog",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Datadog",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Datadog",
+   "category": "Observability Integration",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "N/A - monitoring, not a data source/sink",
+   "wire_protocol": "Helm-deployed agent on Kubernetes",
+   "initiator": "N/A",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.datadoghq.com/",
+   "logo_url": "https://cdn.simpleicons.org/datadog",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/zetaris-integration-with-datadog",
+     "title": "Zetaris Integration with Datadog"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/monitoring-in-zetaris-prometheus-grafana-and-datadog",
+     "title": "Monitoring in Zetaris: Prometheus, Grafana, and Datadog"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892768",
+   "hs_path": "dataiku",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Dataiku",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Dataiku",
+   "category": "North-bound BI / Client Tool",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "N/A - client consumes Zetaris as a source",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark (server-side)",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Zetaris JDBC driver 2.1.0.10",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.dataiku.com/",
+   "logo_url": "",
+   "notes": "Driver class com.zetaris.lightning.jdbc.LightningDriver; SQL dialect set to Hive.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/dataiku-to-zetaris",
+     "title": "Connect Dataiku to Zetaris"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892769",
+   "hs_path": "dbeaver",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "DBeaver",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "DBeaver",
+   "category": "North-bound BI / Client Tool",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "N/A - client consumes Zetaris as a source",
+   "wire_protocol": "JDBC (Hive2 thrift protocol)",
+   "initiator": "Spark (server-side)",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://dbeaver.io/",
+   "logo_url": "https://cdn.simpleicons.org/dbeaver",
+   "notes": "OSS walkthrough uses DBeaver with the 'Apache Hive' JDBC driver against jdbc:hive2://localhost:10000 (Lightning's Hive Thrift server).",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/how_to_connect_lightning_using_jdbc_driver.md",
+     "title": "how_to_connect_lightning_using_jdbc_driver.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/start-lightning-server.md",
+     "title": "start-lightning-server.md"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892770",
+   "hs_path": "delta-lake",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Delta Lake",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Delta Lake",
+   "category": "Data Lake / Table Format",
+   "data_type": "Structured",
+   "content_type": "application/vnd.delta-lake",
+   "direction": "Source (query documented); write not evidenced in either doc set",
+   "wire_protocol": "Parquet-backed table format over object storage (e.g. Azure Blob/ADLS)",
+   "initiator": "Spark + PrestoDB",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "OSS tested 2.3.0 (Spark 3.3), 2.4.0 (Spark 3.4), 3.1.0 (Spark 3.5)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://delta.io/",
+   "logo_url": "https://cdn.simpleicons.org/delta",
+   "notes": "No dedicated OSS registration walkthrough found; kbase covers it via the Azure Blob file-source connector. PrestoDB has its own native deltalake connector (0.290+); OR-policy: already covered via Spark.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/azure-delta-lakes-adls",
+     "title": "Azure Delta Lakes - ADLS"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892771",
+   "hs_path": "elasticsearch",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "ElasticSearch",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "ElasticSearch",
+   "category": "Search & Analytics",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (documented); write not evidenced",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark + PrestoDB",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "No specific ElasticSearch version requirement documented",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.elastic.co/elasticsearch",
+   "logo_url": "https://cdn.simpleicons.org/elasticsearch",
+   "notes": "Driver org.elasticsearch.xpack.sql.jdbc.EsDriver; URL jdbc:es://{host}:{port}/ (default port 9200). PrestoDB has its own native elasticsearch connector (0.290+); OR-policy: already covered via Spark.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/elasticsearch",
+     "title": "ElasticSearch"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892772",
+   "hs_path": "experian-aperture-data-studio",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Experian Aperture Data Studio",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Experian Aperture Data Studio",
+   "category": "Data Quality Integration",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (metadata/DQ results); write not evidenced",
+   "wire_protocol": "REST API",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.experian.com/business/solutions/data-quality/aperture-data-studio",
+   "logo_url": "",
+   "notes": "Covers Data Profiling, DQ Rule Execution, Metadata Access, and Data Quality Scorecards; API responses become virtual tables.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/integrate-with-experian-dq",
+     "title": "Integrate with Experian DQ"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892773",
+   "hs_path": "generic-jdbc-bring-your-own-driver",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Generic JDBC (bring-your-own driver)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Generic JDBC (bring-your-own driver)",
+   "category": "Generic Protocol",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "Source (read) and Sink (per underlying DB support)",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "N/A - generic mechanism",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "",
+   "logo_url": "",
+   "notes": "OSS explicitly documents dropping any third-party JDBC driver JAR into $LIGHTNING_HOME/3rd-party-lib, i.e. generic JDBC-compatible RDBMS/NoSQL support beyond the named/tested list. The kbase 'Setup JDBC Driver' page, by contrast, only documents Zetaris's own proprietary client-side JDBC driver (for connecting TO Zetaris), not a bring-your-own-driver mechanism for connecting Zetaris OUT to arbitrary databases.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/start-lightning-server.md",
+     "title": "start-lightning-server.md - \"Copy all third-party libraries, such as JDBC drivers, into $LIGHTNING_HOME/3rd-party-lib\""
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892774",
+   "hs_path": "generic-odbc-client-access",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Generic ODBC (client access)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Generic ODBC (client access)",
+   "category": "Generic Protocol",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "N/A - client consumes Zetaris as a source",
+   "wire_protocol": "ODBC",
+   "initiator": "Spark (server-side)",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Zetaris NDP ODBC Driver v1.1.0 (Windows only)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "",
+   "logo_url": "",
+   "notes": "Documented once, generically, then reused by the Power BI walkthrough; default port 10000.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/setup-odbc-connectivity",
+     "title": "Setup ODBC Driver"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892775",
+   "hs_path": "generic-rest-api",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Generic REST API",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Generic REST API",
+   "category": "Generic Protocol",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "N/A - client calls Zetaris (northbound). For REST sources Zetaris reads, see rest-api-endpoints-generic",
+   "wire_protocol": "REST (HTTP + bearer token / basic auth)",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "N/A - generic mechanism",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "",
+   "logo_url": "",
+   "notes": "OSS Lightning Catalog ships its own RESTful API Server (port 8080) for executing commands/queries. The commercial kbase separately documents a bearer-token REST API (with a Postman collection and Redoc reference at api.saas.enterprise.zetaris.com/redoc) for automating data marts, data sources, and pipelines.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/start-lightning-server.md",
+     "title": "start-lightning-server.md - API Server, port 8080 by default"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/accessing-zetaris-using-api",
+     "title": "Accessing Zetaris using API"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/rest-api",
+     "title": "Accessing Zetaris through Rest API"
+    },
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/scripts/zetaris_api.py",
+     "title": "getting-started: Python REST client"
+    },
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/scripts/zetaris_api.ts",
+     "title": "getting-started: Deno/TypeScript REST client"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892776",
+   "hs_path": "github",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "GitHub",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "GitHub",
+   "category": "Version Control Integration",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "N/A - version control, not a data source/sink",
+   "wire_protocol": "Git protocol",
+   "initiator": "N/A",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://github.com/",
+   "logo_url": "https://cdn.simpleicons.org/github",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/how-to-version-control-data-objects-using-git",
+     "title": "Version Control mechanism of Zetaris objects using Git"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/version-control-in-zetaris-using-github-and-airflow",
+     "title": "Version Control In Zetaris using Github and Airflow"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892777",
+   "hs_path": "google-bigquery",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Google BigQuery",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Google BigQuery",
+   "category": "Cloud Data Warehouse",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (documented); write not evidenced",
+   "wire_protocol": "JDBC (OAuth)",
+   "initiator": "Spark + PrestoDB",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://cloud.google.com/bigquery",
+   "logo_url": "https://cdn.simpleicons.org/googlebigquery",
+   "notes": "Simba BigQuery JDBC driver; requires ProjectID + service-account OAuth credentials. PrestoDB has its own native bigquery connector (0.290+); OR-policy: already covered via Spark.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/bigquery",
+     "title": "Google BigQuery"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892778",
+   "hs_path": "google-looker",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Google Looker",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Google Looker",
+   "category": "North-bound BI / Client Tool",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "N/A - client consumes Zetaris as a source",
+   "wire_protocol": "REST API (via Zetaris Community Connector)",
+   "initiator": "Spark (server-side)",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://cloud.google.com/looker",
+   "logo_url": "https://cdn.simpleicons.org/looker",
+   "notes": "Uses the Zetaris Community Connector from the Looker Marketplace; auth via API URL + Organization ID + password.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/connect-google-looker-to-zetaris",
+     "title": "Connect Google Looker to Zetaris"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892779",
+   "hs_path": "greenplum",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Greenplum",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Greenplum",
+   "category": "RDBMS",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (listed, not walked through)",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "Tested version not specified in docs",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://greenplum.org/",
+   "logo_url": "",
+   "notes": "No confident free logo URL located.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/release-notes.md",
+     "title": "release-notes.md ver 0.1"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892780",
+   "hs_path": "h2-database",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "H2 Database",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "H2 Database",
+   "category": "RDBMS",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source; used as the reference/example connector throughout OSS docs",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "OSS tested driver 2.2.220",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.h2database.com/",
+   "logo_url": "",
+   "notes": "Embedded/in-memory RDBMS; driver org.h2.Driver.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/how_to_ingest_datasource.md",
+     "title": "how_to_ingest_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/lightning-commands.md",
+     "title": "lightning-commands.md"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892781",
+   "hs_path": "hdfs",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "HDFS",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "HDFS",
+   "category": "Object / Cloud Storage",
+   "data_type": "N/A (storage backend)",
+   "content_type": "N/A",
+   "direction": "Source and Sink",
+   "wire_protocol": "HDFS protocol",
+   "initiator": "Spark",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://hadoop.apache.org/",
+   "logo_url": "https://cdn.simpleicons.org/apachehadoop",
+   "notes": "Release notes v0.2: \"Run metastore over hdfs, blob storage (s3, azure blob)\". Not found as a named article on the current kbase connector list.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/release-notes.md",
+     "title": "release-notes.md ver 0.2"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/what-is-lightning.md",
+     "title": "what-is-lightning.md"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892782",
+   "hs_path": "hitachi-advanced-database-hadb",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Hitachi Advanced Database (HADB)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Hitachi Advanced Database (HADB)",
+   "category": "RDBMS",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (documented); write not evidenced",
+   "wire_protocol": "JDBC / ODBC",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "HADB JDBC 4.2 (Type 4 driver); ODBC 3.0 / 3.5 (per Hitachi product docs)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.hitachi.com/products/it/software/prod/hadb/",
+   "logo_url": "https://www.hitachi.com/image/en/r1/common2/corp_id.png",
+   "notes": "kbase 'How to connect to HADB' shows HADB as a selectable type in the Virtual Database Source wizard (register tables). Driver class com.hitachi.hadb.jdbc.HADBDriver and URL pattern jdbc:hadb://host:port/?adb_clt_ap_name=... come from Hitachi's own product documentation, not Zetaris material. Write-back through Zetaris is not documented.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/how-to-connect-to-hadb",
+     "title": "How to connect to HADB"
+    },
+    {
+     "kind": "vendor",
+     "url": "https://www.hitachi.com/products/it/software/prod/hadb/index.html",
+     "title": "Hitachi Advanced Database product page"
+    },
+    {
+     "kind": "vendor",
+     "url": "https://itpfdoc.hitachi.co.jp/manuals/3000/30006502H0e/HAPG0139.HTM",
+     "title": "HADB Application Development Guide - JDBC connection"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892783",
+   "hs_path": "hitachi-content-platform-hcp",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Hitachi Content Platform (HCP)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Hitachi Content Platform (HCP)",
+   "category": "Object / Cloud Storage",
+   "data_type": "N/A (storage backend)",
+   "content_type": "N/A",
+   "direction": "Source and Sink (file tables read; Iceberg lakehouse on HCP documented)",
+   "wire_protocol": "S3-compatible API",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.hitachivantara.com/en-us/products/storage-platforms/object-storage",
+   "logo_url": "",
+   "notes": "Queried via SQL or Spark using HCP credentials and an s3a:// path. The same kbase article also documents a Data Lake Warehouse (Iceberg lakehouse) connection whose storage path is a folder inside the HCP bucket.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/hcp",
+     "title": "HCP"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892784",
+   "hs_path": "hive-metastore",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Hive Metastore",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Hive Metastore",
+   "category": "External Metastore",
+   "data_type": "N/A (metadata)",
+   "content_type": "N/A",
+   "direction": "Source (metadata)",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://cwiki.apache.org/confluence/display/hive/design#Design-Metastore",
+   "logo_url": "https://cdn.simpleicons.org/apachehive",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/connection-to-hive-metastore",
+     "title": "Hive metastore"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892785",
+   "hs_path": "ibm-db2",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "IBM Db2",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "IBM Db2",
+   "category": "RDBMS",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (listed, not walked through)",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "Tested version not specified in docs",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.ibm.com/db2",
+   "logo_url": "",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/release-notes.md",
+     "title": "release-notes.md ver 0.1"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892786",
+   "hs_path": "image-generic",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Image (generic)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Image (generic)",
+   "category": "Unstructured Data",
+   "data_type": "Unstructured",
+   "content_type": "image/*",
+   "direction": "Source",
+   "wire_protocol": "Datasource v2 endpoint declaration",
+   "initiator": "Spark",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "Added in OSS release ver 0.2",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "",
+   "logo_url": "",
+   "notes": "Format-agnostic per docs; concrete MIME type depends on file, e.g. image/png, image/jpeg.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/release-notes.md",
+     "title": "release-notes.md ver 0.2"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/unstructured-data.md",
+     "title": "unstructured-data.md"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892787",
+   "hs_path": "json",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "JSON",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "JSON",
+   "category": "File Format",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source",
+   "wire_protocol": "File registration",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.json.org/",
+   "logo_url": "https://cdn.simpleicons.org/json",
+   "notes": "Supports 'multiline' option in OSS.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/how_to_ingest_datasource.md",
+     "title": "how_to_ingest_datasource.md"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/how-to-ccnnect-to-json-from-local-machine",
+     "title": "How to Connect to a json/csv file from local machine"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892788",
+   "hs_path": "local-network-file-upload-json-csv",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Local/Network File Upload (JSON/CSV)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Local/Network File Upload (JSON/CSV)",
+   "category": "Local / Network Storage",
+   "data_type": "Structured / Semi-structured",
+   "content_type": "text/csv, application/json",
+   "direction": "Source",
+   "wire_protocol": "File upload to NDP File System",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "",
+   "logo_url": "",
+   "notes": "Files are uploaded to the NDP File System, then registered as virtual file sources via SQL Workspace.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/how-to-ccnnect-to-json-from-local-machine",
+     "title": "How to Connect to a json/csv file from local machine"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892789",
+   "hs_path": "mariadb",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "MariaDB",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "MariaDB",
+   "category": "RDBMS",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (named in kbase overview); write not evidenced",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "Tested version not specified in docs",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://mariadb.org/",
+   "logo_url": "https://cdn.simpleicons.org/mariadb",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/release-notes.md",
+     "title": "release-notes.md ver 0.1"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/connect",
+     "title": "Connecting to your data overview"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892790",
+   "hs_path": "microsoft-dynamics-365",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Microsoft Dynamics 365",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Microsoft Dynamics 365",
+   "category": "Enterprise Application (ERP/CRM)",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (documented); write not evidenced",
+   "wire_protocol": "REST API, OAuth 2.0 / Azure AD",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Dynamics 365 Web API v9.2 or later",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.microsoft.com/dynamics-365",
+   "logo_url": "",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/connect-to-microsoft-dynamics-365-from-zetaris",
+     "title": "Connect to Microsoft Dynamics 365 from Zetaris"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892791",
+   "hs_path": "microsoft-excel",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Microsoft Excel",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Microsoft Excel",
+   "category": "File Format",
+   "data_type": "Structured",
+   "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "direction": "Source",
+   "wire_protocol": "NDP Fabric Builder (Azure Blob File System source)",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.microsoft.com/microsoft-365/excel",
+   "logo_url": "",
+   "notes": "The older kbase Azure Blob article lists Excel among its file formats. The current kbase overview (updated 2026-10-28) lists CSV, JSON, XML, Parquet, ORC, Delta and Avro, without Excel. Confirm Excel is still offered before publishing.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/azure-blob",
+     "title": "Azure Blob"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/connect",
+     "title": "Connecting to your data overview"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892792",
+   "hs_path": "microsoft-purview",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Microsoft Purview",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Microsoft Purview",
+   "category": "Data Governance",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (metadata); write not evidenced",
+   "wire_protocol": "REST API, OAuth2 service principal",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://azure.microsoft.com/products/purview",
+   "logo_url": "",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/how-to-access-microsoft-purview-data-through-lightning",
+     "title": "How to access Microsoft Purview data through Lightning"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892793",
+   "hs_path": "microsoft-sql-server",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Microsoft SQL Server",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Microsoft SQL Server",
+   "category": "RDBMS",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (SELECT documented); write not evidenced",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark + PrestoDB",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "OSS tested driver 7.0.0.jre8",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.microsoft.com/sql-server",
+   "logo_url": "",
+   "notes": "Listed as \"Mssql\" in OSS docs. PrestoDB has its own native sqlserver connector (0.290+); OR-policy: already covered via Spark.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/how_to_connect_lightning_using_jdbc_driver.md",
+     "title": "how_to_connect_lightning_using_jdbc_driver.md"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/connection-to-sql-server",
+     "title": "Connection to SQL Server"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892794",
+   "hs_path": "minio",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "MinIO",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "MinIO",
+   "category": "Object / Cloud Storage",
+   "data_type": "N/A (storage backend)",
+   "content_type": "N/A",
+   "direction": "Source",
+   "wire_protocol": "S3-compatible API",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://min.io/",
+   "logo_url": "https://cdn.simpleicons.org/minio",
+   "notes": "Requires 'useS3PathStyleAccess'=true.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/how-to-connect-to-minio-s3",
+     "title": "How to connect to MinIO S3"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892795",
+   "hs_path": "mysql",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "MySQL",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "MySQL",
+   "category": "RDBMS",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (named in kbase overview); write not evidenced",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark + PrestoDB",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "Tested version not specified in docs",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.mysql.com/",
+   "logo_url": "https://cdn.simpleicons.org/mysql",
+   "notes": "PrestoDB has its own native mysql connector (0.290+); OR-policy: already covered via Spark.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/release-notes.md",
+     "title": "release-notes.md ver 0.1"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/connect",
+     "title": "Connecting to your data overview"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892796",
+   "hs_path": "netezza-ibm-pda",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Netezza (IBM PDA)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Netezza (IBM PDA)",
+   "category": "RDBMS",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (listed, not walked through)",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "Tested version not specified in docs",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.ibm.com/products/netezza",
+   "logo_url": "",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/release-notes.md",
+     "title": "release-notes.md ver 0.1"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892797",
+   "hs_path": "node-js-typescript-generic-via-rest",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Node.js / TypeScript (generic, via REST)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Node.js / TypeScript (generic, via REST)",
+   "category": "North-bound Client / Language",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "N/A - client consumes Zetaris as a source",
+   "wire_protocol": "REST API (HTTP + bearer token)",
+   "initiator": "Spark (server-side)",
+   "product_edition": "Not documented as a dedicated SDK",
+   "versions": "No official Zetaris Node/TypeScript SDK found",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://nodejs.org/",
+   "logo_url": "https://cdn.simpleicons.org/nodedotjs",
+   "notes": "No official Zetaris Node/TypeScript SDK. The getting-started repo has working TypeScript (Deno) clients over the bearer-token REST API: scripts/zetaris_api.ts and the help-app example. Node would use the same REST calls.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/accessing-zetaris-using-api",
+     "title": "Accessing Zetaris using API"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/rest-api",
+     "title": "Accessing Zetaris through Rest API"
+    },
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/scripts/zetaris_api.ts",
+     "title": "getting-started: Deno/TypeScript REST client"
+    },
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/examples/help-app/core/zetaris.ts",
+     "title": "getting-started: help-app Zetaris client"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892798",
+   "hs_path": "ocient",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Ocient",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Ocient",
+   "category": "RDBMS (MPP)",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (documented); write not evidenced",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Driver com.ocient.jdbc.JDBCDriver, version unspecified",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://ocient.com/",
+   "logo_url": "",
+   "notes": "Default port 4050. No confident free logo URL located.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/ocient-db",
+     "title": "Ocient DB"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892799",
+   "hs_path": "oracle-database",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Oracle Database",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Oracle Database",
+   "category": "RDBMS",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (SELECT documented); write not evidenced",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark + PrestoDB",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "OSS tested driver 23.3.0.23.09",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.oracle.com/database/",
+   "logo_url": "",
+   "notes": "kbase article covers on-prem and managed-service (e.g. Amazon RDS) Oracle. PrestoDB has its own native oracle connector (0.290+); OR-policy: already covered via Spark.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/how_to_ingest_datasource.md",
+     "title": "how_to_ingest_datasource.md"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/connect-to-oracle-enterprise",
+     "title": "Connect to Oracle Enterprise"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892800",
+   "hs_path": "orc",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "ORC",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "ORC",
+   "category": "File Format",
+   "data_type": "Structured",
+   "content_type": "application/x-orc",
+   "direction": "Source",
+   "wire_protocol": "File registration",
+   "initiator": "Spark",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://orc.apache.org/",
+   "logo_url": "",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/how_to_ingest_datasource.md",
+     "title": "how_to_ingest_datasource.md"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647892801",
+   "hs_path": "parquet",
+   "hs_created_at": "2026-08-29 23:16:25",
+   "hs_name": "Parquet",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:25",
+   "connector": "Parquet",
+   "category": "File Format",
+   "data_type": "Structured",
+   "content_type": "application/vnd.apache.parquet",
+   "direction": "Source and Sink (Iceberg writes land as Parquet)",
+   "wire_protocol": "File registration (local / S3 / Azure Blob path)",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://parquet.apache.org/",
+   "logo_url": "https://cdn.simpleicons.org/apacheparquet",
+   "notes": "",
+   "doc_url": "",
+   "open_data": [
+    "aws_public_blockchain",
+    "pudl",
+    "foursquare_places",
+    "overture_maps",
+    "ookla_speedtest",
+    "gbif"
+   ],
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/how_to_ingest_datasource.md",
+     "title": "how_to_ingest_datasource.md"
+    },
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/open_data/parquet_csv/parquet-csv-data-sources.md",
+     "title": "getting-started: Parquet & CSV data sources (verified live)"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902745",
+   "hs_path": "pdf",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "PDF",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "PDF",
+   "category": "Unstructured Data",
+   "data_type": "Unstructured",
+   "content_type": "application/pdf",
+   "direction": "Source",
+   "wire_protocol": "Datasource v2 endpoint declaration (file/recursive/partition scan)",
+   "initiator": "Spark",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "Added in OSS release ver 0.2",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.iso.org/standard/75839.html",
+   "logo_url": "",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/release-notes.md",
+     "title": "release-notes.md ver 0.2"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/unstructured-data.md",
+     "title": "unstructured-data.md"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902746",
+   "hs_path": "plain-text-txt",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "Plain text (TXT)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "Plain text (TXT)",
+   "category": "Unstructured Data",
+   "data_type": "Unstructured",
+   "content_type": "text/plain",
+   "direction": "Source",
+   "wire_protocol": "Datasource v2 endpoint declaration",
+   "initiator": "Spark",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "Added in OSS release ver 0.2",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "",
+   "logo_url": "",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/release-notes.md",
+     "title": "release-notes.md ver 0.2"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/unstructured-data.md",
+     "title": "unstructured-data.md"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902747",
+   "hs_path": "postgresql",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "PostgreSQL",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "PostgreSQL",
+   "category": "RDBMS",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (SELECT/JOIN documented); write not evidenced",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark + PrestoDB",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "JDBC driver 42.6.0 (OSS tested)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.postgresql.org/",
+   "logo_url": "https://cdn.simpleicons.org/postgresql",
+   "notes": "Listed as \"Posstgres\" (typo) in the OSS supported_datasource.md table. The kbase overview 'Connecting to your data overview' names PostgreSQL and uses it as the CREATE DATASOURCE example. PrestoDB also has a native postgresql connector.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/how_to_ingest_datasource.md",
+     "title": "how_to_ingest_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/data_virtulization.md",
+     "title": "data_virtulization.md"
+    },
+    {
+     "kind": "vendor",
+     "url": "https://prestodb.io/docs/current/connector/postgresql.html",
+     "title": "Presto PostgreSQL connector (0.290+)"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/connect",
+     "title": "Connecting to your data overview"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902748",
+   "hs_path": "power-bi",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "Power BI",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "Power BI",
+   "category": "North-bound BI / Client Tool",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "N/A - client consumes Zetaris as a source",
+   "wire_protocol": "ODBC",
+   "initiator": "Spark (server-side)",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Zetaris NDP ODBC Driver v1.1.0 (Windows only)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://powerbi.microsoft.com/",
+   "logo_url": "",
+   "notes": "Connects via an installed ODBC DSN, default port 10000.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/powerbi-to-zetaris",
+     "title": "Connect PowerBI to Zetaris"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/setup-odbc-connectivity",
+     "title": "Setup ODBC Driver"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902749",
+   "hs_path": "python-generic-via-rest-jdbc-odbc",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "Python (generic, via REST/JDBC/ODBC)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "Python (generic, via REST/JDBC/ODBC)",
+   "category": "North-bound Client / Language",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "N/A - client consumes Zetaris as a source",
+   "wire_protocol": "REST API (requests) and JDBC (JayDeBeApi)",
+   "initiator": "Spark (server-side)",
+   "product_edition": "Not documented as a dedicated SDK",
+   "versions": "No official Zetaris Python SDK found",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.python.org/",
+   "logo_url": "https://cdn.simpleicons.org/python",
+   "notes": "No official Zetaris Python SDK (the PyPI package 'zbpy' is for the unrelated Zetabase). The getting-started repo's own tooling is Python: REST calls to /sql-editor/sqls/run and JDBC through JayDeBeApi with the Zetaris driver, both used to verify every open_data source. kbase also shows Python inside Zetaris Notebook (Azure Analysis Services, bulk catalog load).",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/create-a-dag-for-scheduling-your-first-python-script",
+     "title": "Create a DAG for scheduling your first python script"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/accessing-zetaris-using-api",
+     "title": "Accessing Zetaris using API"
+    },
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/scripts/zetaris_sql.py",
+     "title": "getting-started: Python REST + JDBC runner"
+    },
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/scripts/HOWTO.md",
+     "title": "getting-started: scripts HOWTO"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902750",
+   "hs_path": "salesforce",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "Salesforce",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "Salesforce",
+   "category": "Enterprise Application (CRM)",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (documented); write not evidenced",
+   "wire_protocol": "REST API, OAuth",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Example references Salesforce API v52.0",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.salesforce.com/",
+   "logo_url": "",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/salesforce",
+     "title": "Salesforce"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902751",
+   "hs_path": "sap-hana",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "SAP HANA",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "SAP HANA",
+   "category": "RDBMS",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (listed, not walked through)",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark + PrestoDB",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "Tested version not specified in docs",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.sap.com/products/technology-platform/hana.html",
+   "logo_url": "",
+   "notes": "Listed as \"HANA\" in OSS docs. PrestoDB has its own native hana connector (0.290+); OR-policy: already covered via Spark.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/release-notes.md",
+     "title": "release-notes.md ver 0.1"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902752",
+   "hs_path": "snowflake",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "Snowflake",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "Snowflake",
+   "category": "Cloud Data Warehouse",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (query virtualization documented); write not evidenced",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "OSS tested driver 3.14.4",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.snowflake.com/",
+   "logo_url": "https://cdn.simpleicons.org/snowflake",
+   "notes": "",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/how_to_ingest_datasource.md",
+     "title": "how_to_ingest_datasource.md"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/snowflake",
+     "title": "Snowflake"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902753",
+   "hs_path": "splunk-enterprise",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "Splunk Enterprise",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "Splunk Enterprise",
+   "category": "Search & Analytics / Observability",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (documented); write not evidenced",
+   "wire_protocol": "REST API",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Splunk Enterprise docs reference v9.1.0",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.splunk.com/",
+   "logo_url": "https://cdn.simpleicons.org/splunk",
+   "notes": "Requires port 8089 reachable.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/splunk",
+     "title": "Splunk"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902754",
+   "hs_path": "sqlite",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "SQLite",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "SQLite",
+   "category": "RDBMS",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (listed, not walked through)",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "Tested version not specified in docs",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.sqlite.org/",
+   "logo_url": "https://cdn.simpleicons.org/sqlite",
+   "notes": "Listed as \"SQLLite\" (typo) in OSS docs.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/release-notes.md",
+     "title": "release-notes.md ver 0.1"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902755",
+   "hs_path": "sugarcrm",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "SugarCRM",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "SugarCRM",
+   "category": "Enterprise Application (CRM)",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (documented); write not evidenced",
+   "wire_protocol": "REST API, 2-legged OAuth2",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.sugarcrm.com/",
+   "logo_url": "",
+   "notes": "POST to /rest/<version>/oauth2/token to obtain an access token.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/sugarcrm",
+     "title": "SugarCRM"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902756",
+   "hs_path": "tableau",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "Tableau",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "Tableau",
+   "category": "North-bound BI / Client Tool",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "N/A - client consumes Zetaris as a source",
+   "wire_protocol": "JDBC (\"Other Databases (JDBC)\" connector; PostgreSQL SQL dialect)",
+   "initiator": "Spark (server-side)",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Zetaris JDBC driver, no pinned version documented",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.tableau.com/",
+   "logo_url": "",
+   "notes": "Connection string jdbc:zetaris:lightning@[host]:[port], default port 10000.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/tableau-to-zetaris",
+     "title": "Connect Tableau to Zetaris"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902757",
+   "hs_path": "teradata",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "Teradata",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "Teradata",
+   "category": "RDBMS",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (documented); write not evidenced",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform + Lightning Catalog OSS",
+   "versions": "OSS tested driver 20.00.00.16, kbase TeraDriver (version unspecified)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.teradata.com/",
+   "logo_url": "https://cdn.simpleicons.org/teradata",
+   "notes": "The kbase 'teradata' article's SQL Editor / troubleshooting sections mistakenly reference Snowflake instead of Teradata -- a documentation defect on Zetaris's side, not corrected by us.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/how-to-connect-to-teradata",
+     "title": "How to connect to Teradata"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/teradata",
+     "title": "Teradata (alternate article)"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902758",
+   "hs_path": "vcinity-vicinity",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "Vcinity (Vicinity)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "Vcinity (Vicinity)",
+   "category": "Data Transfer Integration",
+   "data_type": "N/A (storage backend)",
+   "content_type": "N/A",
+   "direction": "Source and Sink (bidirectional transfer)",
+   "wire_protocol": "Peer-to-peer, VM-based data-pipe",
+   "initiator": "N/A",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.vcinity.io/",
+   "logo_url": "",
+   "notes": "Supports terabyte-to-petabyte transfers between cloud and on-prem lakehouses.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/zetaris-vicinity-high-speed-data-transfers-across-hybrid-lakehouses",
+     "title": "Zetaris-Vcinity: High speed data transfers across hybrid lakehouses"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902759",
+   "hs_path": "vertica",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "Vertica",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "Vertica",
+   "category": "RDBMS",
+   "data_type": "Structured",
+   "content_type": "application/sql",
+   "direction": "Source (listed, not walked through)",
+   "wire_protocol": "JDBC",
+   "initiator": "Spark",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "Tested version not specified in docs",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.vertica.com/",
+   "logo_url": "",
+   "notes": "No confident free logo URL located.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/supported_datasource.md",
+     "title": "supported_datasource.md"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/release-notes.md",
+     "title": "release-notes.md ver 0.1"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902760",
+   "hs_path": "video-generic",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "Video (generic)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "Video (generic)",
+   "category": "Unstructured Data",
+   "data_type": "Unstructured",
+   "content_type": "video/*",
+   "direction": "Source",
+   "wire_protocol": "Datasource v2 endpoint declaration",
+   "initiator": "Spark",
+   "product_edition": "Lightning Catalog OSS (GitHub: zetaris/lightning-catalog)",
+   "versions": "Added in OSS release ver 0.2",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "",
+   "logo_url": "",
+   "notes": "Format-agnostic per docs; e.g. video/mp4.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/release-notes.md",
+     "title": "release-notes.md ver 0.2"
+    },
+    {
+     "kind": "oss",
+     "url": "https://github.com/zetaris/lightning-catalog/blob/master/doc/doc/unstructured-data.md",
+     "title": "unstructured-data.md"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902761",
+   "hs_path": "xml",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "XML",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "XML",
+   "category": "File Format",
+   "data_type": "Semi-structured",
+   "content_type": "application/xml",
+   "direction": "Source",
+   "wire_protocol": "NDP Fabric Builder, wasbs:// path (Azure Blob-backed)",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.w3.org/XML/",
+   "logo_url": "https://cdn.simpleicons.org/xml",
+   "notes": "Uses a configurable 'rowTag' parameter to define record structure. NOT a roadmap item: XML is already shipped today via the Zetaris Platform's Azure Blob file-source connector, so upgrading Spark doesn't add net-new coverage here -- it only changes HOW the engine gets there. Noted for completeness: Spark 4.0.0 (SPARK-44265) merged the formerly third-party 'spark-xml' package into Spark core as a built-in data source, so on Spark 3.5.3 (our current version) XML support still depends on the external spark-xml package/jar, whereas 4.0+ has it natively. This is an implementation-detail upgrade benefit, not a new external system Zetaris would newly support.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/connect-to-xml-on-datalake",
+     "title": "Connect to XML on Datalake"
+    },
+    {
+     "kind": "vendor",
+     "url": "https://spark.apache.org/releases/spark-release-4-0-0.html",
+     "title": "Spark 4.0.0 release notes -- SPARK-44265 Built-in XML data source support"
+    }
+   ]
+  },
+  {
+   "hs_id": "220647902781",
+   "hs_path": "spark-python-data-source-api-generic-bring-your-own-connector",
+   "hs_created_at": "2026-08-29 23:16:26",
+   "hs_name": "Spark Python Data Source API (generic, bring-your-own connector)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "2026-08-29 23:16:26",
+   "connector": "Spark Python Data Source API (generic, bring-your-own connector)",
+   "category": "Generic Protocol",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "Source and Sink (DSv2 read AND write are both part of the API, including streaming)",
+   "wire_protocol": "Python (Arrow-based I/O) -- in-process, not a network protocol",
+   "initiator": "Spark",
+   "product_edition": "Roadmap (requires Spark upgrade beyond 3.5.3 -- new in Spark 4.0.0, does not exist in 3.5.x)",
+   "versions": "New in Spark 4.0.0; absent from Spark 3.5.x (our current 3.5.3)",
+   "status": "Roadmap",
+   "roadmap_tier": "P3",
+   "data_source_url": "https://spark.apache.org/docs/latest/api/python/tutorial/sql/python_data_source.html",
+   "logo_url": "https://cdn.simpleicons.org/apachespark",
+   "notes": "Lets developers implement custom batch AND streaming data sources entirely in Python -- no JVM/Scala code or JDBC driver required -- with Arrow-based I/O, filter pushdown, and DSv2 write support (added incrementally through 4.0 and 4.1). This is the Spark-side analog of the OSS 'Generic JDBC (bring-your-own driver)' and the PrestoDB 'Thrift Connector (generic)' rows already on this matrix, and would meaningfully lower the bar for adding long-tail/customer-specific sources (Python-only SaaS clients, proprietary REST APIs, etc.) without a JVM driver. Confirmed absent from Spark 3.5.x by checking the 3.5-series release notes and migration guide, which do not mention it; first appears in the 4.0.0 release notes.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "vendor",
+     "url": "https://spark.apache.org/releases/spark-release-4-0-0.html",
+     "title": "Spark 4.0.0 release notes -- SPARK-44076 SPIP: Python Data Source API"
+    },
+    {
+     "kind": "vendor",
+     "url": "https://www.databricks.com/blog/introducing-apache-spark-40",
+     "title": "Introducing Apache Spark 4.0 (Databricks blog)"
+    },
+    {
+     "kind": "vendor",
+     "url": "https://spark.apache.org/releases/spark-release-4.1.0.html",
+     "title": "Spark 4.1.0 release notes -- filter pushdown + streaming Arrow writer added to the API"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "sec-edgar-apis",
+   "hs_created_at": "",
+   "hs_name": "SEC EDGAR APIs (XBRL Company Facts, Submissions)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "SEC EDGAR APIs (XBRL Company Facts, Submissions)",
+   "category": "Public REST API (open data)",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (read-only HTTP GET)",
+   "wire_protocol": "REST (HTTPS, JSON) via CREATE LIGHTNING REST TABLE + SchemaStore view",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform",
+   "versions": "Verified live on Zetaris (getting-started repo)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data",
+   "logo_url": "",
+   "notes": "Free, no key; needs a declared User-Agent with a contact e-mail and at most 10 requests/second. Licence ambiguous: query live, do not bulk-redistribute. Profiles join EDGAR to company_dns SIC.",
+   "doc_url": "",
+   "open_data": [
+    "edgar_facts",
+    "edgar_profiles"
+   ],
+   "evidence": [
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/open_data/rest_apis/rest-api-sources.md",
+     "title": "getting-started: REST API data sources catalog"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "company-dns-api",
+   "hs_created_at": "",
+   "hs_name": "company_dns (US SIC, EU NACE, Japan industry classification)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "company_dns (US SIC, EU NACE, Japan industry classification)",
+   "category": "Public REST API (open data)",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (read-only HTTP GET)",
+   "wire_protocol": "REST (HTTPS, JSON) via CREATE LIGHTNING REST TABLE + SchemaStore view",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform",
+   "versions": "V3 and V4 APIs; verified 2026-10-11",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://company-dns.mediumroast.io/docs",
+   "logo_url": "",
+   "notes": "Apache 2.0 service; NACE and Japan data CC BY 4.0. Rate limited: send a User-Agent of the form app_name user@domain.tld for the higher tier. Also used as the source of the USL materialized to Garage.",
+   "doc_url": "",
+   "open_data": [
+    "company_dns",
+    "company_dns_eu_nace",
+    "company_dns_japan"
+   ],
+   "evidence": [
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/open_data/rest_apis/rest-api-sources.md",
+     "title": "getting-started: REST API data sources catalog"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "pokeapi",
+   "hs_created_at": "",
+   "hs_name": "PokeAPI",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "PokeAPI",
+   "category": "Public REST API (open data)",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (read-only HTTP GET)",
+   "wire_protocol": "REST (HTTPS, JSON) via CREATE LIGHTNING REST TABLE + SchemaStore view",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform",
+   "versions": "Verified live on Zetaris (getting-started repo)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://pokeapi.co/",
+   "logo_url": "",
+   "notes": "BSD-3-Clause API code; fair use, cache responses. Nested-JSON example. Pokemon names are Nintendo trademarks, so use for technical demos only.",
+   "doc_url": "",
+   "open_data": [
+    "pokeapi"
+   ],
+   "evidence": [
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/open_data/rest_apis/rest-api-sources.md",
+     "title": "getting-started: REST API data sources catalog"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "open-food-facts-api",
+   "hs_created_at": "",
+   "hs_name": "Open Food Facts API",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "Open Food Facts API",
+   "category": "Public REST API (open data)",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (read-only HTTP GET)",
+   "wire_protocol": "REST (HTTPS, JSON) via CREATE LIGHTNING REST TABLE + SchemaStore view",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform",
+   "versions": "Verified live on Zetaris (getting-started repo)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://openfoodfacts.github.io/openfoodfacts-server/api/",
+   "logo_url": "",
+   "notes": "ODbL (attribute, share alike). Send a custom User-Agent; endpoint rate limits apply.",
+   "doc_url": "",
+   "open_data": [
+    "open_food_facts"
+   ],
+   "evidence": [
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/open_data/rest_apis/rest-api-sources.md",
+     "title": "getting-started: REST API data sources catalog"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "singapore-data-gov-sg-api",
+   "hs_created_at": "",
+   "hs_name": "Singapore data.gov.sg real-time APIs (PM2.5)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "Singapore data.gov.sg real-time APIs (PM2.5)",
+   "category": "Public REST API (open data)",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (read-only HTTP GET)",
+   "wire_protocol": "REST (HTTPS, JSON) via CREATE LIGHTNING REST TABLE + SchemaStore view",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform",
+   "versions": "Verified 2026-10-24 on Zetaris 2.4.3.1",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://guide.data.gov.sg/developer-guide/real-time-apis",
+   "logo_url": "",
+   "notes": "Singapore Open Data Licence v1.0. Documented limit 5 requests/minute and a tighter burst limit, so the script caches the raw table.",
+   "doc_url": "",
+   "open_data": [
+    "singapore_pm25"
+   ],
+   "evidence": [
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/open_data/rest_apis/rest-api-sources.md",
+     "title": "getting-started: REST API data sources catalog"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "nasa-open-apis",
+   "hs_created_at": "",
+   "hs_name": "NASA Open APIs (NeoWs)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "NASA Open APIs (NeoWs)",
+   "category": "Public REST API (open data)",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (read-only HTTP GET)",
+   "wire_protocol": "REST (HTTPS, JSON) via CREATE LIGHTNING REST TABLE + SchemaStore view",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform",
+   "versions": "Verified live on Zetaris (getting-started repo)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://api.nasa.gov/",
+   "logo_url": "",
+   "notes": "Public domain. DEMO_KEY: 30 requests/hour, 50/day per IP. DONKI (space weather) is a documented known-to-fail case: NASA's gateway returned HTTP 503, also outside Zetaris.",
+   "doc_url": "",
+   "open_data": [
+    "nasa_neows",
+    "nasa_donki"
+   ],
+   "evidence": [
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/open_data/rest_apis/rest-api-sources.md",
+     "title": "getting-started: REST API data sources catalog"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "eurostat-api",
+   "hs_created_at": "",
+   "hs_name": "Eurostat API",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "Eurostat API",
+   "category": "Public REST API (open data)",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (read-only HTTP GET)",
+   "wire_protocol": "REST (HTTPS, JSON) via CREATE LIGHTNING REST TABLE + SchemaStore view",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform",
+   "versions": "Verified live on Zetaris (getting-started repo)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+Statistics+-+data+query",
+   "logo_url": "",
+   "notes": "JSON-stat response with dynamic keys. No key. Licence commonly CC BY 4.0; confirm before reuse.",
+   "doc_url": "",
+   "open_data": [
+    "eurostat"
+   ],
+   "evidence": [
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/open_data/rest_apis/rest-api-sources.md",
+     "title": "getting-started: REST API data sources catalog"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "statistics-canada-wds",
+   "hs_created_at": "",
+   "hs_name": "Statistics Canada Web Data Service (WDS)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "Statistics Canada Web Data Service (WDS)",
+   "category": "Public REST API (open data)",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (read-only HTTP GET)",
+   "wire_protocol": "REST (HTTPS, JSON) via CREATE LIGHTNING REST TABLE + SchemaStore view",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform",
+   "versions": "Verified live on Zetaris (getting-started repo)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.statcan.gc.ca/en/developers/wds/user-guide",
+   "logo_url": "",
+   "notes": "Statistics Canada Open Licence. No key; 50 requests/second system-wide, 25 per IP.",
+   "doc_url": "",
+   "open_data": [
+    "statcan_wds"
+   ],
+   "evidence": [
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/open_data/rest_apis/rest-api-sources.md",
+     "title": "getting-started: REST API data sources catalog"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "abs-data-api",
+   "hs_created_at": "",
+   "hs_name": "Australian Bureau of Statistics Data API",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "Australian Bureau of Statistics Data API",
+   "category": "Public REST API (open data)",
+   "data_type": "Semi-structured",
+   "content_type": "application/vnd.sdmx.data+json",
+   "direction": "Source (read-only HTTP GET)",
+   "wire_protocol": "REST (HTTPS, JSON) via CREATE LIGHTNING REST TABLE + SchemaStore view",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform",
+   "versions": "Verified live on Zetaris (getting-started repo)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.abs.gov.au/statistics/application-programming-interfaces-apis/data-api-user-guide/using-api",
+   "logo_url": "",
+   "notes": "SDMX-JSON response. No key. CC BY 3.0 AU by default (some datasets 4.0).",
+   "doc_url": "",
+   "open_data": [
+    "abs_data_api"
+   ],
+   "evidence": [
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/open_data/rest_apis/rest-api-sources.md",
+     "title": "getting-started: REST API data sources catalog"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "cdc-places-socrata-api",
+   "hs_created_at": "",
+   "hs_name": "CDC PLACES (Socrata SODA API)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "CDC PLACES (Socrata SODA API)",
+   "category": "Public REST API (open data)",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (read-only HTTP GET)",
+   "wire_protocol": "REST (HTTPS, JSON) via CREATE LIGHTNING REST TABLE + SchemaStore view",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform",
+   "versions": "Verified 2026-10-26 on Zetaris 2.4.3.1",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://dev.socrata.com/docs/queries/",
+   "logo_url": "",
+   "notes": "Public domain. Socrata returns a bare JSON array; the same pattern applies to other Socrata open-data portals. 71 rows in Zetaris matched the source's own count.",
+   "doc_url": "",
+   "open_data": [
+    "cdc_places_tracts"
+   ],
+   "evidence": [
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/open_data/rest_apis/rest-api-sources.md",
+     "title": "getting-started: REST API data sources catalog"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "census-tigerweb-arcgis-api",
+   "hs_created_at": "",
+   "hs_name": "US Census TIGERweb (ArcGIS REST MapServer)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "US Census TIGERweb (ArcGIS REST MapServer)",
+   "category": "Public REST API (open data)",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (read-only HTTP GET)",
+   "wire_protocol": "REST (HTTPS, JSON) via CREATE LIGHTNING REST TABLE + SchemaStore view",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform",
+   "versions": "Verified 2026-10-26 on Zetaris 2.4.3.1",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer/0",
+   "logo_url": "",
+   "notes": "Public domain; credit the Census Bureau. ArcGIS 'features' array exploded into rows; the same pattern applies to other ArcGIS REST services. 71 rows matched the source's count.",
+   "doc_url": "",
+   "open_data": [
+    "census_tigerweb"
+   ],
+   "evidence": [
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/open_data/rest_apis/rest-api-sources.md",
+     "title": "getting-started: REST API data sources catalog"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "rest-api-endpoints-generic",
+   "hs_created_at": "",
+   "hs_name": "REST API endpoints (generic source)",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "REST API endpoints (generic source)",
+   "category": "Generic Protocol",
+   "data_type": "Semi-structured",
+   "content_type": "application/json",
+   "direction": "Source (read)",
+   "wire_protocol": "HTTP(S) GET/POST, JSON; request, header and body parameters, OAuth profiles",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform",
+   "versions": "N/A - generic mechanism",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "",
+   "logo_url": "",
+   "notes": "Southbound REST: Zetaris calls an API and exposes the response as a table (File Source & API > API in the GUI, or CREATE LIGHTNING REST TABLE in SQL). Distinct from generic-rest-api, where clients call Zetaris. Eleven public APIs are verified in zetaris/getting-started.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/connect",
+     "title": "Connecting to your data overview"
+    },
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/open_data/rest_apis/HOWTO.md",
+     "title": "getting-started: REST onboarding HOWTO"
+    },
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/open_data/rest_apis/rest-api-sources.md",
+     "title": "getting-started: REST API data sources catalog"
+    },
+    {
+     "kind": "repo",
+     "url": "https://github.com/zetaris/getting-started/blob/main/docs/guides/zetaris-lightning-sql-commands.md",
+     "title": "getting-started: Lightning SQL commands (6.2 CREATE LIGHTNING REST TABLE)"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "google-cloud-storage",
+   "hs_created_at": "",
+   "hs_name": "Google Cloud Storage",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "Google Cloud Storage",
+   "category": "Object / Cloud Storage",
+   "data_type": "N/A (storage backend)",
+   "content_type": "N/A",
+   "direction": "Source and Sink (read and write per release 2.3.2.0)",
+   "wire_protocol": "GCS API",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Since Zetaris 2.3.2.0 (Aug 2023)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://cloud.google.com/storage",
+   "logo_url": "",
+   "notes": "Named as a File Source storage provider in the current kbase overview.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/connect",
+     "title": "Connecting to your data overview"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/product-version-2.3.2.0-14th-aug-2023",
+     "title": "Product Version 2.3.2.0 release note"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/google-integrations",
+     "title": "Google integrations"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "databricks-unity-catalog",
+   "hs_created_at": "",
+   "hs_name": "Databricks Unity Catalog",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "Databricks Unity Catalog",
+   "category": "External Metastore",
+   "data_type": "N/A (metadata)",
+   "content_type": "N/A",
+   "direction": "Source (metadata); write not evidenced",
+   "wire_protocol": "Unity Catalog REST API (URI + token)",
+   "initiator": "Spark",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Not version-specific",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://www.unitycatalog.io/",
+   "logo_url": "",
+   "notes": "A separate Register Data Source type in the current kbase overview: catalog alias, catalog name, URI, optional token.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/connect",
+     "title": "Connecting to your data overview"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "google-secret-manager",
+   "hs_created_at": "",
+   "hs_name": "Google Secret Manager",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "Google Secret Manager",
+   "category": "Security Integration",
+   "data_type": "N/A",
+   "content_type": "N/A",
+   "direction": "N/A - secrets store, not a data source/sink",
+   "wire_protocol": "GCP Secret Manager API",
+   "initiator": "N/A",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Since Zetaris 2.3.2.0 (Aug 2023)",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://cloud.google.com/secret-manager",
+   "logo_url": "",
+   "notes": "Lets users register sources without typing passwords. Release note and overview only; no how-to.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/product-version-2.3.2.0-14th-aug-2023",
+     "title": "Product Version 2.3.2.0 release note"
+    },
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/google-integrations",
+     "title": "Google integrations"
+    }
+   ]
+  },
+  {
+   "hs_id": "",
+   "hs_path": "azure-analysis-services",
+   "hs_created_at": "",
+   "hs_name": "Azure Analysis Services",
+   "hs_child_table_id": "0",
+   "hs_updated_at": "",
+   "connector": "Azure Analysis Services",
+   "category": "Notebook Integration",
+   "data_type": "Structured (tabular and OLAP cubes)",
+   "content_type": "N/A",
+   "direction": "Source (DAX/MDX queries from Zetaris Notebook); not a registered datasource",
+   "wire_protocol": "ADOMD via Python (pyadomd + MSAL) in Zetaris Notebook",
+   "initiator": "N/A (notebook)",
+   "product_edition": "Zetaris Platform (kbase.zetaris.com)",
+   "versions": "Python 3.10+, .NET 8 runtime",
+   "status": "Supported",
+   "roadmap_tier": "",
+   "data_source_url": "https://azure.microsoft.com/products/analysis-services",
+   "logo_url": "",
+   "notes": "Notebook code pattern, not a GUI or SQL connector.",
+   "doc_url": "",
+   "evidence": [
+    {
+     "kind": "kbase",
+     "url": "https://kbase.zetaris.com/knowledge/connecting-zetaris-notebook-to-azure-analysis-services-aas",
+     "title": "Connecting Zetaris Notebook to Azure Analysis Services (AAS)"
+    }
+   ]
+  }
+ ]
+}

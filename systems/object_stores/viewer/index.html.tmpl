@@ -977,7 +977,7 @@ Write test with style=path region=us-east-1: &lt;your folder&gt;/zetaris-probe/&
 {
   "id": "&lt;storage setting id&gt;"
 }</pre></div>
-          <div class="callout-box"><b>Creating a setting does not test it.</b> It is accepted even if the endpoint or keys are wrong. The real test is the materialize step. Use <code>storage_setting.py delete &lt;id&gt;</code> to remove one. The setting is named <code>s3-compat-</code> plus your folder, so each person has their own. If you get <code>HTTP 400</code> and <code>already exists</code>, pass another name with <code>--name</code>.</div>
+          <div class="callout-box"><b>Zetaris checks the path when you create a setting.</b> On 2.4.3.1 a store that rejects the request is refused with <code>Storage path is not accessible</code>, so an error here points at the store settings. A saved setting still does not prove the materialize step will work, because <code>MATERIALIZE</code> ignores the setting's credentials. Use <code>storage_setting.py delete &lt;id&gt;</code> to remove one. The setting is named <code>s3-compat-</code> plus your folder, so each person has their own. If you get <code>HTTP 400</code> and <code>already exists</code>, pass another name with <code>--name</code>.</div>
         </div>
       </li>
 
@@ -1035,6 +1035,10 @@ RESULT: s3a://&lt;bucket&gt;/&lt;your folder&gt;/usl_demo/sic_edgar_usl/company 
 <span class="okc">CHAIN OK</span></pre></div>
           <p>An example of the full output is in the section above. Use <code>--table sic_code</code> or <code>--table company</code> to check one table.</p>
           <div class="callout-box info"><b>Your numbers will differ</b> if your data does. What matters is that every stage says PASS and the last line is <b>CHAIN OK</b>. A FAIL line names the stage and shows a few keys that differ, and the last line then reads <b>CHAIN BROKEN</b>.</div>
+          <p>That step reads the files with <code>boto3</code> and <code>pyarrow</code>, so it shows what is in the bucket. It does not show that Zetaris can read from the store. This does: it registers each folder as a Lightning filestore table and compares <code>DESCRIBE</code>, <code>COUNT(*)</code> and the first column with the Parquet files, all through Zetaris. Print the statements first; the credentials are masked.</p>
+          <div class="code"><button class="copy" type="button" data-target="c-rd0">Copy</button><pre id="c-rd0">.venv/bin/python systems/object_stores/scripts/read_materialized.py --dry-run</pre></div>
+          <div class="code"><button class="copy" type="button" data-target="c-rd">Copy</button><pre id="c-rd">.venv/bin/python systems/object_stores/scripts/read_materialized.py</pre></div>
+          <p>It creates a temporary Lightning database (<code>ZREAD_</code> and a random suffix) and drops it again; <code>--keep</code> leaves it. The S3 keys are sent inline in the statements, so Zetaris may keep them in its query history: use a key you can rotate.</p>
         </div>
       </li>
 
@@ -1087,7 +1091,9 @@ ORDER BY entity_name</pre></div>
 Wrote reports/&lt;store&gt;-&lt;date&gt;-&lt;time&gt;.md
 <span class="okc">Result: PASS</span></pre></div>
           <p>The result is <b>PASS</b> (exit code 0), <b>FAIL</b> (1: a required check failed, for example the USL is missing, and the checks that depend on it were skipped with the reason), or <b>INCOMPLETE</b> (3: nothing failed, but a required check did not run, for example with <code>--store-only</code>). Exit code 2 means nothing was written because a value from <code>.env.local</code> was still in the report; send the error text, not the report. Send the <code>.json</code> and the <code>.md</code> from <code>reports/</code>. A FAIL is worth sending too.</p>
-          <div class="callout-box info"><b>Safe to send</b> The report holds no keys, passwords, bucket name, endpoint, folder name, user agent or login name. Those are replaced with placeholders, and the report is not written at all if one is still found. Add <code>--store-only</code> to test just the object store, before Zetaris is involved. With this viewer server running, the newest report appears at the top of this tab by itself.</div>
+          <p>To send the result as evidence, turn the report into an issue. Nothing is posted until you add <code>--submit</code>. Set <code>S3_STORE_VERSION</code> in <code>.env.local</code> first, so the report records the store's version.</p>
+          <div class="code"><button class="copy" type="button" data-target="c-ev">Copy</button><pre id="c-ev">.venv/bin/python systems/object_stores/scripts/evidence.py issue reports/&lt;report&gt;.json --connector &lt;slug&gt; --edition &lt;edition&gt; --dry-run</pre></div>
+                    <div class="callout-box info"><b>Safe to send</b> The report holds no keys, passwords, bucket name, endpoint, folder name, user agent or login name. Those are replaced with placeholders, and the report is not written at all if one is still found. Add <code>--store-only</code> to test just the object store, before Zetaris is involved. With this viewer server running, the newest report appears at the top of this tab by itself.</div>
         </div>
       </li>
 

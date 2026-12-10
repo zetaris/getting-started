@@ -1,6 +1,8 @@
 # Object store test kit: `systems/object_stores/` and partner packaging plan
 
-**Status:** decisions resolved (see the last section). All six phases are done on branch `systems-object-stores` (29 to 30 October 2026) and await review.
+**Status (9 December 2026): implemented.** The six phases were done on branch `systems-object-stores` (29 to 30 October 2026). An evidence phase followed (see "Evidence runs, 8 to 9 December 2026"), and the plan's closing condition is met: the kit has been run end to end against two stores, Garage and RustFS, and each result is recorded as evidence with an issue for triage. What remains is triage of those two issues and the open items listed at the end of that section; none of them reopens this plan.
+
+**When this plan counts as implemented:** once a second, unrelated store has been onboarded through the kit, with the run, its evidence record and its evidence issue all produced by the kit's own tools. RustFS was that store (see below).
 
 ## Goal and scope
 
@@ -246,17 +248,51 @@ Changes made after the first package was run by a partner colleague and the firs
 
 What the checks do not cover: wording around the commands, output samples, and any instruction that is not a command in a bash block.
 
+## Evidence runs, 8 to 9 December 2026
+
+The kit was exercised against two S3-compatible stores, both single-node on a LAN host, both over plain http, both against Zetaris 2.4.3.1 (Platform, self-hosted Docker). Each run is one conformance report; the report became an evidence record and a `connector-evidence` issue.
+
+| Store | Version | Result | Issue | Record |
+|---|---|---|---|---|
+| Garage | 2.6.0 | PASS: 19 PASS, 0 FAIL, 1 SKIP, 2 INFO; source and sink | [#47](https://github.com/zetaris/getting-started/issues/47) | `systems/object_stores/evidence/garage-s3-20261209.json` |
+| RustFS | 1.0.7 | PASS: 20 PASS, 0 FAIL, 0 SKIP, 2 INFO; source and sink, cleanup included | [#48](https://github.com/zetaris/getting-started/issues/48) | `systems/object_stores/evidence/rustfs-s3-20261209.json` |
+
+The reports are under `systems/object_stores/evidence/runs/`. Both issues are open and labeled `needs-triage`; a direction is only stated as `verified` on the connector list after a maintainer triages it (`connectors/TRIAGE.md`).
+
+**What was added to the kit** (commits `084ced7`, `af06e71`, `5a89da3` on `systems/object-stores-streaming`):
+
+- **Read-back through Zetaris.** `read_materialized.py`, and a "read back" group in the report. The first run proved only that Zetaris writes: it read the Parquet files back with boto3 and pyarrow. The new group registers each materialized folder as a filestore table and compares `DESCRIBE`, `COUNT(*)` and the first column with the Parquet files, so a store can be shown to work as a source as well as a sink.
+- **Onboarding facts in the report.** The report records the store version (`S3_STORE_VERSION`), the Zetaris version read from `GET /utility/version`, the channel, the kit version (git commit, or the hash of `SHA256SUMS` in a package) and a `claims` block (`source`, `sink`). The instance does not report its edition, so that is given to `evidence.py`.
+- **One way to report a result.** `evidence.py record` and `evidence.py issue` turn a report into the evidence record and the issue text. The issue text is checked against `.env.local` values and private-address shapes, and is posted only with `--submit`.
+- **The connector list.** `scripts/connectors.py` merges the curated pool (`connectors/base.json`), `open_data/manifest.json` and the evidence records into the HubSpot CSV. See `connectors/README.md` and `docs/plans/connector-list/`.
+
+**Findings that shaped the kit:**
+
+- **Region.** Zetaris's S3 client always signs for `us-east-1`, and a storage setting has no region field. Garage rejected requests until its `s3_region` was set to `us-east-1`. RustFS ignores the region name, so it worked unchanged.
+- **Endpoint by IP.** The Zetaris containers could not resolve `*.lan` names, so the endpoint was an IP address on both runs. Plain http was accepted.
+- **Storage setting.** `POST /storage-setting` checks the storage path before it saves, which the HOWTO had said it did not. The HOWTO, README and viewer recipe now say so. A saved setting still does not make `MATERIALIZE` work: it ignores the setting's credentials, so the working form puts them inside the options (kit issue ISSUE-01).
+- **`--env-file` was not honored.** `storage_setting.py` loaded `.env.local` when it was imported, ahead of the file named on the command line. A report run from a worktree therefore used another store's settings. Fixed; it is worth knowing when a run seems to go to the wrong place.
+- **Vendor neutrality was broken by an example.** The kit README and `evidence.py` used a real connector name as an example. The packager's deny-word check caught it on the RustFS build. The examples are now neutral, and the rule stands: the kit names no vendor, and each `evidence/` folder is the one place a tested system is named.
+- **A source dependency can look like a store failure.** The USL reads company_dns live while it materializes. A stale DNS record there produced "Connection refused" that had nothing to do with the store.
+
+**Open items (not part of this plan):**
+
+- Triage and a second run for #47 and #48.
+- A storage-setting id on the read path is untested; the inline credentials may be kept in Zetaris query history.
+- Two Demo Bank scripts are not in `open_data/manifest.json` (not run here).
+- The Pages site is still deferred (decision 7).
+
 ## Verification
 
 - **Unit tests** (no network, no instance): the renderer (unresolved token, escaping, `</script>`, default name); the packager's file selection, deterministic ZIP, and each leak check with a seeded secret, a seeded bucket name and a seeded deny word.
 - **Regression against today's package.** Build with the values that produced the current hand-built package under `dist/` and compare it to that folder. The only differences should be the intended ones: names, theme, paths, example fixture.
 - **No-leak proof.** After a build, run the README's `unzip -l` check and a recursive search for each value in `.env.local`.
 - **Run, not just read.** Phase 5 is the real test: the instructions are followed literally, on a clean instance, in an empty folder.
-- **Repo scrub.** A final search of the repo (working tree, worktrees and history of the new branch) for any partner or product name.
+- **Repo scrub.** A final search of the repo (working tree, worktrees and history of the new branch) for any partner or product name. Outside `systems/*/evidence/` and the plan documents there should be none; the evidence folders name the tested systems by design.
 
 ## Risks and unknowns
 
-- **Only one store has been tested.** Anything said here about other stores is a list of things to check, not results.
+- **Two stores have been tested, once each,** both single-node, on one LAN, over plain http. Garage and RustFS are both open source and S3-compatible; a commercial or TLS-only store may differ. Anything said about other stores is a list of things to check, not results.
 - **`MATERIALIZE` overwrite versus append is unverified.** The docs say to clear your folder first. Phase 5 should test a second run without clearing, so we can state the behavior instead of avoiding it.
 - **Engine-side network and trust** can fail where the probe passes. The docs must say so up front and point to the `MATERIALIZE` step as the real test.
 - **Object lock** can make cleanup impossible. The tool reports it; it never retries or works around it.
@@ -267,7 +303,7 @@ What the checks do not cover: wording around the commands, output samples, and a
 ## Decisions (resolved)
 
 1. **Where the generic scripts live.** Move `scripts/s3_compat/` into `systems/object_stores/scripts/`. No copy is left in `scripts/`.
-2. **Naming vendors in the repo.** The repo stays vendor-neutral. Names live only in `.env.local` and the built package. No committed results matrix.
+2. **Naming vendors in the repo.** The repo stays vendor-neutral: the kit's scripts, documents and templates name no vendor. Names live in `.env.local`, the built package and, since December 2026, the `evidence/` folder, which is the one place a tested system is named. There is still no committed results matrix; the connector list is built from the evidence records.
 3. **Themes.** Light only for version 1, with tokens set up so dark is a token change later.
 4. **Spelling.** American English for the kit.
 5. **Packager home.** `systems/object_stores/scripts/package.py`.
