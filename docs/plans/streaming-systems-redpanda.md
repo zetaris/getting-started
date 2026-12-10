@@ -65,6 +65,19 @@ Keep the experiment under 50 cores and do not turn on any enterprise feature.
 
 **Pass:** steps 1 to 4. **Stop:** if registration cannot be made to work with either spelling, or messages never arrive, we record the failure under `known_to_fail/` and revise this plan.
 
+### Is there a hidden Kafka sink? (read-only look at Zetaris 2.4.3.1, 10 December 2026)
+
+We listed the class names and disassembled the streaming classes in the driver container's `com.zetaris.ndp-sql-2.4.3.1.jar`. We changed nothing and ran no statement.
+
+- **The enum has a KAFKA output.** `com.zetaris.lightning.sql.streaming.OutputFormat` holds `PARQUET`, `ORC`, `CSV`, `JDBC`, `KAFKA` and `MEMORY`. The SQL guide documents only the first four.
+- **It is a stub.** `StreamingTableRegister.registerStreamingAggrTable` checks for a Kafka output and throws `Unsupported aggregation table type: KAFKA`. A nearby branch rejects `MEMORY` with `Unsupported output format: MEMORY`. The writer is not wired up in this build.
+- **Input also has a stub.** `InputSource` holds `KAFKA` and `FILE`, and `InputFormat` holds `JSON` and `CSV`, but the Kafka path says `Only JSON input format is supported`. A file input exists for aggregations.
+- **Reader details worth knowing.** Registration probes the broker with a real Kafka consumer (`KafkaUtil`): it validates that the topic exists and reads recent records to infer the schema. So the topic must exist and the broker must be reachable when `REGISTER STREAMING DATASOURCE` runs. The options it reads are `kafka.bootstrap.servers` and `kafka.topic`. A `KafkaPlainLoginModule` class backs SASL/PLAIN.
+- **The REST spec has nothing.** The OpenAPI spec has no Kafka or streaming endpoints; its `run-stream` route streams SQL results back to the caller.
+- **What is left to try, with a broker running.** Whether Spark's own Kafka writer is reachable through plain Lightning SQL, for example `CREATE TABLE ... USING kafka OPTIONS (...) AS SELECT ...`. We think it is not, but have not tested it. Test it against a throwaway topic after the read path works, and record the error text either way.
+
+Conclusion for now: `sink` stays UNTESTED, and the product question is sharper: the `KAFKA` output format exists in the code and is switched off.
+
 ### Order of the brokers
 
 Run the same steps against each broker, one at a time, and keep the results side by side:
