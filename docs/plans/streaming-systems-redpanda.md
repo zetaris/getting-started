@@ -91,9 +91,12 @@ We listed the class names and disassembled the streaming classes in the driver c
 - **Input also has a stub.** `InputSource` holds `KAFKA` and `FILE`, and `InputFormat` holds `JSON` and `CSV`, but the Kafka path says `Only JSON input format is supported`. A file input exists for aggregations.
 - **Reader details worth knowing.** Registration probes the broker with a real Kafka consumer (`KafkaUtil`): it validates that the topic exists and reads recent records to infer the schema. So the topic must exist and the broker must be reachable when `REGISTER STREAMING DATASOURCE` runs. The options it reads are `kafka.bootstrap.servers` and `kafka.topic`. A `KafkaPlainLoginModule` class backs SASL/PLAIN.
 - **The REST spec has nothing.** The OpenAPI spec has no Kafka or streaming endpoints; its `run-stream` route streams SQL results back to the caller.
-- **What is left to try, with a broker running.** Whether Spark's own Kafka writer is reachable through plain Lightning SQL, for example `CREATE TABLE ... USING kafka OPTIONS (...) AS SELECT ...`. We think it is not, but have not tested it. Test it against a throwaway topic after the read path works, and record the error text either way.
+- **Tried against a live broker (10 December 2026): no way to write.** Redpanda v26.3.2, topic `zetaris_sink_probe` created beforehand, Zetaris 2.4.3.1 over REST.
+  1. `REGISTER STREAMING AGGREGATION ... OUTPUT_FORMAT KAFKA` returned `Unsupported aggregation table type: KAFKA`, as the code predicted.
+  2. `CREATE TABLE ... USING kafka OPTIONS (...) AS SELECT ...` returned `One of the following options must be specified for Kafka source: subscribe, subscribepattern, assign`. The statement is opened as a Spark Kafka source, a reader, before any write. Tried with and without a created topic, and the topic's high watermark stayed 0.
+  3. The same statement with `subscribe` added also left the watermark at 0, so no message was written.
 
-Conclusion for now: `sink` stays UNTESTED, and the product question is sharper: the `KAFKA` output format exists in the code and is switched off.
+Conclusion: `sink` is FAIL for Zetaris 2.4.3.1, not merely untested: there is no documented or hidden path that writes to Kafka. The product question is sharper: the `KAFKA` output format exists in the code and is switched off.
 
 ### Order of the brokers
 
