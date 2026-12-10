@@ -155,7 +155,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://db.apache.org/derby/",
-   "logo_url": "",
+   "logo_url": "https://db.apache.org/derby/images/derby-logo-web.png",
    "notes": "No confident free logo URL located.",
    "doc_url": "",
    "evidence": [
@@ -423,7 +423,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://aws.amazon.com/glue/",
-   "logo_url": "",
+   "logo_url": "https://awsfundamentals.com/assets/aws-icons/Arch_AWS-Glue_64.svg",
    "notes": "Supports primary/secondary Glue instances via cross-account IAM trust; typically used within AWS/Kubernetes deployments.",
    "doc_url": "",
    "evidence": [
@@ -583,7 +583,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.rfc-editor.org/rfc/rfc4180",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/filetype-csv.svg",
    "notes": "Options: header, inferSchema, path.",
    "doc_url": "",
    "open_data": [
@@ -791,7 +791,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.experian.com/business/solutions/data-quality/aperture-data-studio",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Experian_logo.svg/960px-Experian_logo.svg.png",
    "notes": "Covers Data Profiling, DQ Rule Execution, Metadata Access, and Data Quality Scorecards; API responses become virtual tables.",
    "doc_url": "",
    "evidence": [
@@ -821,7 +821,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/database.svg",
    "notes": "OSS explicitly documents dropping any third-party JDBC driver JAR into $LIGHTNING_HOME/3rd-party-lib, i.e. generic JDBC-compatible RDBMS/NoSQL support beyond the named/tested list. The kbase 'Setup JDBC Driver' page, by contrast, only documents Zetaris's own proprietary client-side JDBC driver (for connecting TO Zetaris), not a bring-your-own-driver mechanism for connecting Zetaris OUT to arbitrary databases.",
    "doc_url": "",
    "evidence": [
@@ -851,7 +851,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/plug.svg",
    "notes": "Documented once, generically, then reused by the Power BI walkthrough; default port 10000.",
    "doc_url": "",
    "evidence": [
@@ -881,7 +881,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/globe.svg",
    "notes": "OSS Lightning Catalog ships its own RESTful API Server (port 8080) for executing commands/queries. The commercial kbase separately documents a bearer-token REST API (with a Postman collection and Redoc reference at api.saas.enterprise.zetaris.com/redoc) for automating data marts, data sources, and pipelines.",
    "doc_url": "",
    "evidence": [
@@ -1271,7 +1271,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/file-earmark-image.svg",
    "notes": "Format-agnostic per docs; concrete MIME type depends on file, e.g. image/png, image/jpeg.",
    "doc_url": "",
    "evidence": [
@@ -1346,7 +1346,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/upload.svg",
    "notes": "Files are uploaded to the NDP File System, then registered as virtual file sources via SQL Workspace.",
    "doc_url": "",
    "evidence": [
@@ -1621,7 +1621,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.ibm.com/products/netezza",
-   "logo_url": "",
+   "logo_url": "https://dbdb.io/media/logos/NetezzaFullLogo.png.280x250_q85.png",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -1701,7 +1701,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://ocient.com/",
-   "logo_url": "",
+   "logo_url": "https://ocient.com/wp-content/uploads/2026/11/Ocient-Black-Text-Logo-Full-Color-scaled.png",
    "notes": "Default port 4050. No confident free logo URL located.",
    "doc_url": "",
    "evidence": [
@@ -1771,7 +1771,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://orc.apache.org/",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/file-earmark-binary.svg",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -1854,7 +1854,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.iso.org/standard/75839.html",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/filetype-pdf.svg",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -1889,7 +1889,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/filetype-txt.svg",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -2054,7 +2054,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.salesforce.com/",
-   "logo_url": "",
+   "logo_url": "https://www.salesforce.com/news/wp-content/uploads/sites/3/2021/05/Salesforce-logo.jpg",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -2389,7 +2389,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/file-earmark-play.svg",
    "notes": "Format-agnostic per docs; e.g. video/mp4.",
    "doc_url": "",
    "evidence": [
@@ -2826,7 +2826,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/globe.svg",
    "notes": "Southbound REST: Zetaris calls an API and exposes the response as a table (File Source & API > API in the GUI, or CREATE LIGHTNING REST TABLE in SQL). Distinct from generic-rest-api, where clients call Zetaris. Eleven public APIs are verified in zetaris/getting-started.",
    "doc_url": "",
    "evidence": [
