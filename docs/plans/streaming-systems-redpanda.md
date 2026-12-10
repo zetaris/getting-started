@@ -10,7 +10,9 @@ This replaces the deferral in [recipes/11-kafka-streaming.md](recipes/11-kafka-s
 - **No producer.** The kbase says topic creation and publishing happen outside Zetaris. We found no Kafka sink anywhere in the SQL guide. So the likely claims for a streaming system are `source` and a `sink` that is UNTESTED, not PASS.
 - **JSON only.** Only Kafka input and JSON messages are supported.
 - **Two spellings, not settled.** The SQL guide shows `security.protocol "PLAINTEXT"`. The kbase shows `kafka.security.protocol` and `kafka.sasl.mechanism` both set to `PLAIN`, and queries `select timestamp, json_body.* from ...` where the guide selects the fields directly. The experiment tries both.
-- **Not stated anywhere:** the Kafka client or Spark version Zetaris uses, any start, stop or status command, and any limit on message size or rate. The probe in the experiment records what the broker accepts; the Zetaris client version has to come from Zetaris.
+- **Client version, found in the driver container.** On Zetaris 2.4.3.1 (Spark 3.5.3) the driver's library folder holds `spark-sql-kafka-0-10_2.12-3.5.3.jar` and `kafka-clients-3.9.2.jar`, so the Kafka client is 3.9.2. Nisshi implements the Kafka 3.9.1 message descriptors, which is close. Re-check after a Zetaris upgrade.
+- **A writer exists underneath, but is not exposed.** The Spark Kafka connector supports writing as well as reading, and it is on the classpath. The SQL guide registers Kafka only as an input; aggregation outputs are Parquet, ORC, CSV or JDBC. So the sink question for the product team is narrow: is there, or could there be, an `OUTPUT_FORMAT KAFKA`? Until then `sink` stays UNTESTED.
+- **Not stated anywhere:** any start, stop or status command for a stream, and any limit on message size or rate. The probe in the experiment records what the broker accepts.
 - **Reachability.** The broker must be reachable from inside the Lightning containers, and those could not resolve `.lan` names in the object store runs, so the broker is given by IP.
 
 ## Kafka-compatible systems
