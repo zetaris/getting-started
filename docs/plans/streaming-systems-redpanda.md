@@ -65,6 +65,23 @@ Keep the experiment under 50 cores and do not turn on any enterprise feature.
 
 **Pass:** steps 1 to 4. **Stop:** if registration cannot be made to work with either spelling, or messages never arrive, we record the failure under `known_to_fail/` and revise this plan.
 
+### First result: Redpanda to Zetaris (10 December 2026)
+
+Redpanda v26.3.2, single node in Docker on a LAN host, plain text, no authentication. Zetaris 2.4.3.1 over REST.
+
+| Step | Result |
+|---|---|
+| Broker speaks Kafka | PASS. ApiVersions answered with 46 APIs; Produce v0 to v10, Fetch v4 to v16, Metadata v0 to v13. |
+| Reachable from the Zetaris driver container | PASS, by IP on port 19092. |
+| `REGISTER STREAMING DATASOURCE` over REST | PASS with `security.protocol "PLAINTEXT"`. The topic had to exist first. |
+| `REGISTER STREAMING AGGREGATION` to Parquet | PASS with `SELECT timestamp, json_body.* FROM <source>`. |
+| Messages arrive, counted | PASS. 50 sent, Zetaris read 50 rows, 50 distinct ids, id sum 1,275. |
+| Messages sent after registration also arrive | PASS. 25 more sent, 75 rows, 75 distinct ids, id sum 2,850. No loss and no duplicates. |
+
+**Documentation bug.** The SQL guide's streaming example selects the message fields directly (`SELECT user_id, page ... FROM clickstream`). On 2.4.3.1 that fails with `UNRESOLVED_COLUMN`: a streaming source exposes only `timestamp` and `json_body`. The kbase form, `select timestamp, json_body.* from <source>`, is the one that works. Report it, and fix the guide's example.
+
+**Settled.** Only the `PLAINTEXT` spelling was tried; the SASL spelling is still open. The two other brokers and the sink probe are still to do.
+
 ### Is there a hidden Kafka sink? (read-only look at Zetaris 2.4.3.1, 10 December 2026)
 
 We listed the class names and disassembled the streaming classes in the driver container's `com.zetaris.ndp-sql-2.4.3.1.jar`. We changed nothing and ran no statement.
