@@ -21,7 +21,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://aws.amazon.com/redshift/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Amazon-Redshift-Logo.svg",
    "notes": "PrestoDB has its own native redshift connector (0.290+); OR-policy: already covered via Spark.",
    "doc_url": "",
    "evidence": [
@@ -56,7 +56,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://aws.amazon.com/s3/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Amazon-S3-Logo.svg",
    "notes": "Serves both as a Lightning warehouse/metastore target and as a queryable file source; two kbase articles cover key-based and session-token-based auth.",
    "doc_url": "",
    "open_data": [
@@ -155,7 +155,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://db.apache.org/derby/",
-   "logo_url": "",
+   "logo_url": "https://db.apache.org/derby/images/derby-logo-web.png",
    "notes": "No confident free logo URL located.",
    "doc_url": "",
    "evidence": [
@@ -268,7 +268,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://iceberg.apache.org/",
-   "logo_url": "",
+   "logo_url": "https://iceberg.apache.org/assets/images/favicon-96x96.png",
    "notes": "OSS doc build-open-lakehouse-using-apache-iceberg.md notes open lakehouses generically 'utilize Apache Spark or Trino as a Query Engine' -- this is a general statement about the open-lakehouse ecosystem, not a documented claim that Zetaris/Lightning itself can run on Trino. PrestoDB does have its own native iceberg connector, so under the OR-support policy Iceberg is doubly covered (Spark AND PrestoDB).",
    "doc_url": "",
    "evidence": [
@@ -353,7 +353,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://zeppelin.apache.org/",
-   "logo_url": "",
+   "logo_url": "https://zeppelin.apache.org/assets/themes/zeppelin/img/favicon/apple-touch-icon.png",
    "notes": "Driver class com.zetaris.lightning.jdbc.LightningDriver; URL jdbc:zetaris:lightning@[host]:[port].",
    "doc_url": "",
    "evidence": [
@@ -388,7 +388,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://avro.apache.org/",
-   "logo_url": "",
+   "logo_url": "https://cdn.simpleicons.org/apacheavro",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -423,7 +423,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://aws.amazon.com/glue/",
-   "logo_url": "",
+   "logo_url": "https://awsfundamentals.com/assets/aws-icons/Arch_AWS-Glue_64.svg",
    "notes": "Supports primary/secondary Glue instances via cross-account IAM trust; typically used within AWS/Kubernetes deployments.",
    "doc_url": "",
    "evidence": [
@@ -453,7 +453,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://azure.microsoft.com/products/storage/blobs",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Microsoft_Azure.svg",
    "notes": "OSS release-notes v0.2 fixed a defect: \"can't ingest data sources in azure blob\".",
    "doc_url": "",
    "evidence": [
@@ -493,7 +493,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://azure.microsoft.com/products/data-factory",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Microsoft_Azure.svg",
    "notes": "Example: an ADF delta-load pipeline filters and loads data into an RDS table that Lightning then virtualizes; ADF itself is not queried directly by Zetaris.",
    "doc_url": "",
    "evidence": [
@@ -553,7 +553,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.collibra.com/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Collibra-Logo-RGB-FullColor.png",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -583,7 +583,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.rfc-editor.org/rfc/rfc4180",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/filetype-csv.svg",
    "notes": "Options: header, inferSchema, path.",
    "doc_url": "",
    "open_data": [
@@ -661,7 +661,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.dataiku.com/",
-   "logo_url": "",
+   "logo_url": "https://cdn.simpleicons.org/dataiku",
    "notes": "Driver class com.zetaris.lightning.jdbc.LightningDriver; SQL dialect set to Hive.",
    "doc_url": "",
    "evidence": [
@@ -791,7 +791,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.experian.com/business/solutions/data-quality/aperture-data-studio",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Experian_logo.svg/960px-Experian_logo.svg.png",
    "notes": "Covers Data Profiling, DQ Rule Execution, Metadata Access, and Data Quality Scorecards; API responses become virtual tables.",
    "doc_url": "",
    "evidence": [
@@ -821,7 +821,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/database.svg",
    "notes": "OSS explicitly documents dropping any third-party JDBC driver JAR into $LIGHTNING_HOME/3rd-party-lib, i.e. generic JDBC-compatible RDBMS/NoSQL support beyond the named/tested list. The kbase 'Setup JDBC Driver' page, by contrast, only documents Zetaris's own proprietary client-side JDBC driver (for connecting TO Zetaris), not a bring-your-own-driver mechanism for connecting Zetaris OUT to arbitrary databases.",
    "doc_url": "",
    "evidence": [
@@ -851,7 +851,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/plug.svg",
    "notes": "Documented once, generically, then reused by the Power BI walkthrough; default port 10000.",
    "doc_url": "",
    "evidence": [
@@ -881,7 +881,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/globe.svg",
    "notes": "OSS Lightning Catalog ships its own RESTful API Server (port 8080) for executing commands/queries. The commercial kbase separately documents a bearer-token REST API (with a Postman collection and Redoc reference at api.saas.enterprise.zetaris.com/redoc) for automating data marts, data sources, and pipelines.",
    "doc_url": "",
    "evidence": [
@@ -1026,7 +1026,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://greenplum.org/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Greenplum_Logo.jpg",
    "notes": "No confident free logo URL located.",
    "doc_url": "",
    "evidence": [
@@ -1061,7 +1061,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.h2database.com/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/H2_logo.png",
    "notes": "Embedded/in-memory RDBMS; driver org.h2.Driver.",
    "doc_url": "",
    "evidence": [
@@ -1176,7 +1176,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.hitachivantara.com/en-us/products/storage-platforms/object-storage",
-   "logo_url": "",
+   "logo_url": "https://cdn.simpleicons.org/hitachi",
    "notes": "Queried via SQL or Spark using HCP credentials and an s3a:// path. The same kbase article also documents a Data Lake Warehouse (Iceberg lakehouse) connection whose storage path is a folder inside the HCP bucket.",
    "doc_url": "",
    "evidence": [
@@ -1236,7 +1236,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.ibm.com/db2",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Logo_of_IBM_DB2_%282005%29.svg",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -1271,7 +1271,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/file-earmark-image.svg",
    "notes": "Format-agnostic per docs; concrete MIME type depends on file, e.g. image/png, image/jpeg.",
    "doc_url": "",
    "evidence": [
@@ -1346,7 +1346,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/upload.svg",
    "notes": "Files are uploaded to the NDP File System, then registered as virtual file sources via SQL Workspace.",
    "doc_url": "",
    "evidence": [
@@ -1416,7 +1416,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.microsoft.com/dynamics-365",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Microsoft_Dynamics_365_Logo_%282021%E2%80%93present%29.svg",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -1446,7 +1446,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.microsoft.com/microsoft-365/excel",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Microsoft_Office_Excel_%282025%E2%80%93present%29.svg",
    "notes": "The older kbase Azure Blob article lists Excel among its file formats. The current kbase overview (updated 2026-10-28) lists CSV, JSON, XML, Parquet, ORC, Delta and Avro, without Excel. Confirm Excel is still offered before publishing.",
    "doc_url": "",
    "evidence": [
@@ -1481,7 +1481,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://azure.microsoft.com/products/purview",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Microsoft_Purview_Logo.svg",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -1511,7 +1511,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.microsoft.com/sql-server",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Microsoft_SQL_Server_2025_icon.svg",
    "notes": "Listed as \"Mssql\" in OSS docs. PrestoDB has its own native sqlserver connector (0.290+); OR-policy: already covered via Spark.",
    "doc_url": "",
    "evidence": [
@@ -1621,7 +1621,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.ibm.com/products/netezza",
-   "logo_url": "",
+   "logo_url": "https://dbdb.io/media/logos/NetezzaFullLogo.png.280x250_q85.png",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -1701,7 +1701,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://ocient.com/",
-   "logo_url": "",
+   "logo_url": "https://ocient.com/wp-content/uploads/2026/11/Ocient-Black-Text-Logo-Full-Color-scaled.png",
    "notes": "Default port 4050. No confident free logo URL located.",
    "doc_url": "",
    "evidence": [
@@ -1731,7 +1731,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.oracle.com/database/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Oracle_logo.svg",
    "notes": "kbase article covers on-prem and managed-service (e.g. Amazon RDS) Oracle. PrestoDB has its own native oracle connector (0.290+); OR-policy: already covered via Spark.",
    "doc_url": "",
    "evidence": [
@@ -1771,7 +1771,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://orc.apache.org/",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/file-earmark-binary.svg",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -1854,7 +1854,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.iso.org/standard/75839.html",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/filetype-pdf.svg",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -1889,7 +1889,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/filetype-txt.svg",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -1974,7 +1974,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://powerbi.microsoft.com/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/New_Power_BI_Logo.svg",
    "notes": "Connects via an installed ODBC DSN, default port 10000.",
    "doc_url": "",
    "evidence": [
@@ -2054,7 +2054,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.salesforce.com/",
-   "logo_url": "",
+   "logo_url": "https://www.salesforce.com/news/wp-content/uploads/sites/3/2021/05/Salesforce-logo.jpg",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -2084,7 +2084,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.sap.com/products/technology-platform/hana.html",
-   "logo_url": "",
+   "logo_url": "https://cdn.simpleicons.org/sap",
    "notes": "Listed as \"HANA\" in OSS docs. PrestoDB has its own native hana connector (0.290+); OR-policy: already covered via Spark.",
    "doc_url": "",
    "evidence": [
@@ -2224,7 +2224,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.sugarcrm.com/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/SugarCRM_Logo.png",
    "notes": "POST to /rest/<version>/oauth2/token to obtain an access token.",
    "doc_url": "",
    "evidence": [
@@ -2254,7 +2254,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.tableau.com/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Tableau_Software_Logo_Small.png",
    "notes": "Connection string jdbc:zetaris:lightning@[host]:[port], default port 10000.",
    "doc_url": "",
    "evidence": [
@@ -2324,7 +2324,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.vcinity.io/",
-   "logo_url": "",
+   "logo_url": "https://vcinity.io/wp-content/uploads/2022/03/cropped-favicon.png",
    "notes": "Supports terabyte-to-petabyte transfers between cloud and on-prem lakehouses.",
    "doc_url": "",
    "evidence": [
@@ -2354,7 +2354,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.vertica.com/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Vertica-OT.svg",
    "notes": "No confident free logo URL located.",
    "doc_url": "",
    "evidence": [
@@ -2389,7 +2389,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/file-earmark-play.svg",
    "notes": "Format-agnostic per docs; e.g. video/mp4.",
    "doc_url": "",
    "evidence": [
@@ -2441,46 +2441,6 @@
    ]
   },
   {
-   "hs_id": "220647902781",
-   "hs_path": "spark-python-data-source-api-generic-bring-your-own-connector",
-   "hs_created_at": "2026-08-29 23:16:26",
-   "hs_name": "Spark Python Data Source API (generic, bring-your-own connector)",
-   "hs_child_table_id": "0",
-   "hs_updated_at": "2026-08-29 23:16:26",
-   "connector": "Spark Python Data Source API (generic, bring-your-own connector)",
-   "category": "Generic Protocol",
-   "data_type": "N/A",
-   "content_type": "N/A",
-   "direction": "Source and Sink (DSv2 read AND write are both part of the API, including streaming)",
-   "wire_protocol": "Python (Arrow-based I/O) -- in-process, not a network protocol",
-   "initiator": "Spark",
-   "product_edition": "Roadmap (requires Spark upgrade beyond 3.5.3 -- new in Spark 4.0.0, does not exist in 3.5.x)",
-   "versions": "New in Spark 4.0.0; absent from Spark 3.5.x (our current 3.5.3)",
-   "status": "Roadmap",
-   "roadmap_tier": "P3",
-   "data_source_url": "https://spark.apache.org/docs/latest/api/python/tutorial/sql/python_data_source.html",
-   "logo_url": "https://cdn.simpleicons.org/apachespark",
-   "notes": "Lets developers implement custom batch AND streaming data sources entirely in Python -- no JVM/Scala code or JDBC driver required -- with Arrow-based I/O, filter pushdown, and DSv2 write support (added incrementally through 4.0 and 4.1). This is the Spark-side analog of the OSS 'Generic JDBC (bring-your-own driver)' and the PrestoDB 'Thrift Connector (generic)' rows already on this matrix, and would meaningfully lower the bar for adding long-tail/customer-specific sources (Python-only SaaS clients, proprietary REST APIs, etc.) without a JVM driver. Confirmed absent from Spark 3.5.x by checking the 3.5-series release notes and migration guide, which do not mention it; first appears in the 4.0.0 release notes.",
-   "doc_url": "",
-   "evidence": [
-    {
-     "kind": "vendor",
-     "url": "https://spark.apache.org/releases/spark-release-4-0-0.html",
-     "title": "Spark 4.0.0 release notes -- SPARK-44076 SPIP: Python Data Source API"
-    },
-    {
-     "kind": "vendor",
-     "url": "https://www.databricks.com/blog/introducing-apache-spark-40",
-     "title": "Introducing Apache Spark 4.0 (Databricks blog)"
-    },
-    {
-     "kind": "vendor",
-     "url": "https://spark.apache.org/releases/spark-release-4.1.0.html",
-     "title": "Spark 4.1.0 release notes -- filter pushdown + streaming Arrow writer added to the API"
-    }
-   ]
-  },
-  {
    "hs_id": "",
    "hs_path": "sec-edgar-apis",
    "hs_created_at": "",
@@ -2499,7 +2459,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "Free, no key; needs a declared User-Agent with a contact e-mail and at most 10 requests/second. Licence ambiguous: query live, do not bulk-redistribute. Profiles join EDGAR to company_dns SIC.",
    "doc_url": "",
    "open_data": [
@@ -2533,7 +2493,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://company-dns.mediumroast.io/docs",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "Apache 2.0 service; NACE and Japan data CC BY 4.0. Rate limited: send a User-Agent of the form app_name user@domain.tld for the higher tier. Also used as the source of the USL materialized to Garage.",
    "doc_url": "",
    "open_data": [
@@ -2568,7 +2528,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://pokeapi.co/",
-   "logo_url": "",
+   "logo_url": "https://pokeapi.co/favicon.svg",
    "notes": "BSD-3-Clause API code; fair use, cache responses. Nested-JSON example. Pokemon names are Nintendo trademarks, so use for technical demos only.",
    "doc_url": "",
    "open_data": [
@@ -2601,7 +2561,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://openfoodfacts.github.io/openfoodfacts-server/api/",
-   "logo_url": "",
+   "logo_url": "https://static.openfoodfacts.org/images/logos/off-logo-favicon-light.png",
    "notes": "ODbL (attribute, share alike). Send a custom User-Agent; endpoint rate limits apply.",
    "doc_url": "",
    "open_data": [
@@ -2634,7 +2594,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://guide.data.gov.sg/developer-guide/real-time-apis",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "Singapore Open Data Licence v1.0. Documented limit 5 requests/minute and a tighter burst limit, so the script caches the raw table.",
    "doc_url": "",
    "open_data": [
@@ -2667,7 +2627,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://api.nasa.gov/",
-   "logo_url": "",
+   "logo_url": "https://cdn.simpleicons.org/nasa",
    "notes": "Public domain. DEMO_KEY: 30 requests/hour, 50/day per IP. DONKI (space weather) is a documented known-to-fail case: NASA's gateway returned HTTP 503, also outside Zetaris.",
    "doc_url": "",
    "open_data": [
@@ -2701,7 +2661,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+Statistics+-+data+query",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "JSON-stat response with dynamic keys. No key. Licence commonly CC BY 4.0; confirm before reuse.",
    "doc_url": "",
    "open_data": [
@@ -2734,7 +2694,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.statcan.gc.ca/en/developers/wds/user-guide",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "Statistics Canada Open Licence. No key; 50 requests/second system-wide, 25 per IP.",
    "doc_url": "",
    "open_data": [
@@ -2767,7 +2727,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.abs.gov.au/statistics/application-programming-interfaces-apis/data-api-user-guide/using-api",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "SDMX-JSON response. No key. CC BY 3.0 AU by default (some datasets 4.0).",
    "doc_url": "",
    "open_data": [
@@ -2800,7 +2760,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://dev.socrata.com/docs/queries/",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "Public domain. Socrata returns a bare JSON array; the same pattern applies to other Socrata open-data portals. 71 rows in Zetaris matched the source's own count.",
    "doc_url": "",
    "open_data": [
@@ -2833,7 +2793,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer/0",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "Public domain; credit the Census Bureau. ArcGIS 'features' array exploded into rows; the same pattern applies to other ArcGIS REST services. 71 rows matched the source's count.",
    "doc_url": "",
    "open_data": [
@@ -2866,7 +2826,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/globe.svg",
    "notes": "Southbound REST: Zetaris calls an API and exposes the response as a table (File Source & API > API in the GUI, or CREATE LIGHTNING REST TABLE in SQL). Distinct from generic-rest-api, where clients call Zetaris. Eleven public APIs are verified in zetaris/getting-started.",
    "doc_url": "",
    "evidence": [
@@ -2911,7 +2871,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://cloud.google.com/storage",
-   "logo_url": "",
+   "logo_url": "https://cdn.simpleicons.org/googlecloud",
    "notes": "Named as a File Source storage provider in the current kbase overview.",
    "doc_url": "",
    "evidence": [
@@ -2951,7 +2911,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.unitycatalog.io/",
-   "logo_url": "",
+   "logo_url": "https://www.unitycatalog.io/apple-touch-icon.png",
    "notes": "A separate Register Data Source type in the current kbase overview: catalog alias, catalog name, URI, optional token.",
    "doc_url": "",
    "evidence": [
@@ -2981,7 +2941,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://cloud.google.com/secret-manager",
-   "logo_url": "",
+   "logo_url": "https://cdn.simpleicons.org/googlecloud",
    "notes": "Lets users register sources without typing passwords. Release note and overview only; no how-to.",
    "doc_url": "",
    "evidence": [
@@ -3016,7 +2976,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://azure.microsoft.com/products/analysis-services",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Microsoft_Azure.svg",
    "notes": "Notebook code pattern, not a GUI or SQL connector.",
    "doc_url": "",
    "evidence": [
