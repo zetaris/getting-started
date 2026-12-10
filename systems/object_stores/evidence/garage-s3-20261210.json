@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "connector": "garage-s3",
+  "origin": "harness",
+  "system": {
+    "vendor": "Deuxfleurs",
+    "product": "Garage",
+    "version": "2.6.0"
+  },
+  "zetaris": {
+    "version": "2.4.3.1",
+    "edition": "Platform",
+    "engine": null
+  },
+  "tested": "2026-12-10",
+  "channel": "jdbc",
+  "harness": "package 490a1e47a103",
+  "claims": {
+    "source": "PASS",
+    "sink": "PASS"
+  },
+  "result": "PASS",
+  "triage": "verified",
+  "issue": "https://github.com/zetaris/getting-started/issues/47",
+  "reports": [
+    "deuxfleurs-garage-20261210-040009"
+  ],
+  "workarounds": [
+    "path-style addressing",
+    "region name us-east-1",
+    "plain http endpoint (the keys travel unencrypted)",
+    "S3 credentials inline in the MATERIALIZE statement (a storage-setting id alone is refused)",
+    "S3 credentials inline in the filestore table statement (a storage-setting id on the read path is not tested)"
+  ],
+  "summary": "Sink: MATERIALIZE USL TABLE wrote sic_code (1,005 rows) and company (7 rows) as Parquet; the files were read back directly and the row counts matched from the source API to the Parquet files. Source: filestore tables registered on those paths and read back through Zetaris for sic_code (1,005 rows) and company (7 rows); DESCRIBE, COUNT(*) and the first column matched the Parquet footers."
+}
