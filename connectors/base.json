@@ -244,7 +244,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://rustfs.com",
-   "logo_url": "",
+   "logo_url": "https://rustfs.com/images/rustfs-github.png",
    "notes": "S3-compatible object store, Apache-2.0 licensed.",
    "doc_url": "",
    "evidence": []
