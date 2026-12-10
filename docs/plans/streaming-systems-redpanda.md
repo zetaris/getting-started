@@ -1,0 +1,84 @@
+# Streaming systems: Kafka-compatible brokers, starting with Redpanda
+
+**Status (10 December 2026): experiment stage.** Nothing here is built into the repo yet. A throwaway toolkit for the first experiment is in `tmp/kafka-experiment/` (not committed). If it works, we build `systems/streaming/` the way `systems/object_stores/` was built. If it does not, we write down why and stop.
+
+This replaces the deferral in [recipes/11-kafka-streaming.md](recipes/11-kafka-streaming.md), which waited on one question: can a Zetaris instance read from a Kafka broker at all? The experiment answers it.
+
+## What Zetaris documents today
+
+- **Consumer only.** `REGISTER STREAMING DATASOURCE ... INPUT_SOURCE KAFKA` reads JSON messages from a topic, with the schema taken from one sample message. `REGISTER STREAMING AGGREGATION` runs a continuous query over it and writes Parquet, ORC, CSV or JDBC. Source: [SQL commands, section 7](../guides/zetaris-lightning-sql-commands.md) and the kbase article "Apache Kafka" (`streaming-data-sources`).
+- **No producer.** The kbase says topic creation and publishing happen outside Zetaris. We found no Kafka sink anywhere in the SQL guide. So the likely claims for a streaming system are `source` and a `sink` that is UNTESTED, not PASS.
+- **JSON only.** Only Kafka input and JSON messages are supported.
+- **Two spellings, not settled.** The SQL guide shows `security.protocol "PLAINTEXT"`. The kbase shows `kafka.security.protocol` and `kafka.sasl.mechanism` both set to `PLAIN`, and queries `select timestamp, json_body.* from ...` where the guide selects the fields directly. The experiment tries both.
+- **Not stated anywhere:** the Kafka client or Spark version Zetaris uses, any start, stop or status command, and any limit on message size or rate. The probe in the experiment records what the broker accepts; the Zetaris client version has to come from Zetaris.
+- **Reachability.** The broker must be reachable from inside the Lightning containers, and those could not resolve `.lan` names in the object store runs, so the broker is given by IP.
+
+## Kafka-compatible systems
+
+"Kafka-compatible" here means a client speaking the Kafka wire protocol can use it. It does not mean every API or feature is there: compatibility is the question the experiment answers, and the probe lists which APIs a broker accepts.
+
+Checked on 10 December 2026 against each project's repository and the vendor's own pages.
+
+### Open source (OSI-approved license)
+
+| System | License | What it is | Notes |
+|---|---|---|---|
+| **Apache Kafka** | Apache-2.0 | The reference broker. KRaft mode, no ZooKeeper. | The baseline. Always test against it, because it defines "compatible". |
+| **AutoMQ** | Apache-2.0 | Fork of Kafka with object storage (S3) as the storage layer. | One comparison page says it was BSL until May 2025; the repository's LICENSE is Apache-2.0 today. Check the version you run. |
+| **Nisshi** (formerly Tansu) | Apache-2.0 | Stateless broker in Rust, storage in PostgreSQL, libSQL, S3 or memory. | Now part of Solace. Small project; a good second experiment because its S3 mode could share the object stores already tested. |
+| **Inkless** (Aiven) | Fork of Kafka; the license file was not confirmed | Fork implementing KIP-1150 diskless topics. | Check the license text before relying on it. |
+| **Apache Pulsar** with the Kafka protocol handler | Apache-2.0 | A different broker with a Kafka protocol layer. | The StreamNative KoP repository was archived in January 2024. Not recommended. |
+
+Not brokers: Strimzi (Apache-2.0) is a Kubernetes operator for Kafka. Apache RocketMQ is not Kafka wire compatible.
+
+### Source available, not open source
+
+| System | License | Notes |
+|---|---|---|
+| **Redpanda** | Redpanda Community Edition License (updated 5 November 2026). Earlier docs say BSL 1.1. | Free for internal business use up to **50 cores in aggregate** across the whole legal entity, non-production included. No offering it as a streaming service, no embedding or redistributing it, no modifying it, no use to build a competing product. Enterprise features need a license key; a 30-day trial is built in. The software may send usage data to Redpanda. The source repository was archived and made read-only in November 2026; images remain. Not OSI open source. |
+
+### Proprietary, for reference only
+
+WarpStream (Confluent), Bufstream, Confluent Platform and Cloud, and Azure Event Hubs' Kafka endpoint. We do not plan to test these, and they do not belong in an open-source list.
+
+## Why Redpanda first, and what it costs
+
+You asked for Redpanda. It is the easiest to run (one container, no JVM, no ZooKeeper) and it is the Kafka-compatible system partners ask about. Two consequences of its license:
+
+1. **We never ship it.** A partner package must not bundle or redistribute Redpanda. The kit links to its own quickstart, and any compose file we hold is our own configuration, not their software. Our experiment file only references their public image.
+2. **It is not the "open source" answer.** For the list we publish, Apache Kafka stays the baseline. Redpanda goes in a section for source-available systems, and the evidence record says which license text applied on the test date.
+
+Keep the experiment under 50 cores and do not turn on any enterprise feature.
+
+## The experiment (tmp, not committed)
+
+`tmp/kafka-experiment/` holds a single-node Redpanda compose file (development mode, no authentication, plain text), a probe that reads the broker's Kafka API versions with no client library, a producer that sends known messages through the HTTP Proxy, and a script that prints or sends the Zetaris statements. Its README has the steps. In order:
+
+1. The broker speaks Kafka: the probe lists the API versions.
+2. Zetaris can reach it by IP from inside its containers.
+3. `REGISTER STREAMING DATASOURCE` is accepted over REST, with one of the two spellings.
+4. Messages arrive: the Parquet output has the same count and the same `SUM(id)` as `produced.json`.
+5. More messages sent after registration also arrive.
+6. We look for any way to write back to Kafka and record what we find.
+
+**Pass:** steps 1 to 4. **Stop:** if registration cannot be made to work with either spelling, or messages never arrive, we record the failure under `known_to_fail/` and revise this plan.
+
+## If it works: `systems/streaming/`
+
+Built like the object store kit, and no larger than it needs to be:
+
+- **Same shape.** `settings.json` as the single source of truth, a probe, a producer, a register-and-verify step, a conformance report, and the same `evidence.py record` and `issue` route into `connectors/` and the HubSpot CSV. The kit names no vendor; the `evidence/` folder is the one place a system is named.
+- **Claims.** `source` PASS or FAIL from a counted run. `sink` is UNTESTED until Zetaris has a producer.
+- **Checks.** Broker reachable from Zetaris; API versions recorded; registration; count and checksum match; late messages arrive; cleanup removes the stream and the topic.
+- **Onboarding facts.** System, version, license text and date, deployment, Kafka API versions, security protocol, Zetaris version and channel.
+- **Not in the first cut.** TLS and SASL variants, Avro, schema registries, managed services, and a partner package. Add them only when a real run needs them.
+
+## What this does not decide
+
+- Whether to test Apache Kafka and a second open source system (Nisshi, AutoMQ) after Redpanda. Probably yes, with the same kit, to give the list a baseline.
+- Whether a Zetaris Kafka sink is on the roadmap. Ask the product team.
+- The recipes that depend on streaming (NASA DONKI, TfL, LTA replays) stay deferred until the experiment passes.
+
+## Sources
+
+Redpanda license text and quickstart (redpanda.com and docs.redpanda.com, read 10 December 2026); the repositories for Apache Kafka, AutoMQ, Nisshi, Inkless, Pulsar and KoP on GitHub; the Zetaris kbase article "Apache Kafka"; the AutoMQ comparison pages (for the AutoMQ license history and the proprietary list).
