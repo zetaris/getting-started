@@ -23,11 +23,11 @@ Checked on 10 December 2026 against each project's repository and the vendor's o
 
 | System | License | What it is | Notes |
 |---|---|---|---|
-| **Apache Kafka** | Apache-2.0 | The reference broker. KRaft mode, no ZooKeeper. | The baseline. Always test against it, because it defines "compatible". |
-| **AutoMQ** | Apache-2.0 | Fork of Kafka with object storage (S3) as the storage layer. | One comparison page says it was BSL until May 2025; the repository's LICENSE is Apache-2.0 today. Check the version you run. |
-| **Nisshi** (formerly Tansu) | Apache-2.0 | Stateless broker in Rust, storage in PostgreSQL, libSQL, S3 or memory. | Now part of Solace. Small project; a good second experiment because its S3 mode could share the object stores already tested. |
-| **Inkless** (Aiven) | Fork of Kafka; the license file was not confirmed | Fork implementing KIP-1150 diskless topics. | Check the license text before relying on it. |
-| **Apache Pulsar** with the Kafka protocol handler | Apache-2.0 | A different broker with a Kafka protocol layer. | The StreamNative KoP repository was archived in January 2024. Not recommended. |
+| **[Apache Kafka](https://github.com/apache/kafka)** | Apache-2.0 | The reference broker. KRaft mode, no ZooKeeper. | The baseline. Always test against it, because it defines "compatible". |
+| **[AutoMQ](https://github.com/AutoMQ/automq)** | Apache-2.0 | Fork of Kafka with object storage (S3) as the storage layer. | One comparison page says it was BSL until May 2025; the repository's LICENSE is Apache-2.0 today. Check the version you run. |
+| **[Nisshi](https://github.com/nisshi-io/solace-nisshi)** (formerly Tansu; [docs](https://docs.nisshi.io/)) | Apache-2.0 | Stateless broker in Rust, storage in PostgreSQL, libSQL, S3 or memory. | Now part of Solace. Small project; a good second experiment because its S3 mode could share the object stores already tested. |
+| **[Inkless](https://github.com/aiven/inkless)** (Aiven) | Fork of Kafka; the license file was not confirmed | Fork implementing KIP-1150 diskless topics. | Check the license text before relying on it. |
+| **[Apache Pulsar](https://github.com/apache/pulsar)** with the Kafka protocol handler | Apache-2.0 | A different broker with a Kafka protocol layer. | The StreamNative KoP repository was archived in January 2024. Not recommended. |
 
 Not brokers: Strimzi (Apache-2.0) is a Kubernetes operator for Kafka. Apache RocketMQ is not Kafka wire compatible.
 
@@ -35,7 +35,7 @@ Not brokers: Strimzi (Apache-2.0) is a Kubernetes operator for Kafka. Apache Roc
 
 | System | License | Notes |
 |---|---|---|
-| **Redpanda** | Redpanda Community Edition License (updated 5 November 2026). Earlier docs say BSL 1.1. | Free for internal business use up to **50 cores in aggregate** across the whole legal entity, non-production included. No offering it as a streaming service, no embedding or redistributing it, no modifying it, no use to build a competing product. Enterprise features need a license key; a 30-day trial is built in. The software may send usage data to Redpanda. The source repository was archived and made read-only in November 2026; images remain. Not OSI open source. Older releases were under the Redpanda Business Source License 1.1 (copyright 2020), which turns each release into Apache-2.0 four years after its release date, so a release from before December 2022 is Apache-2.0 today. Check the release date in the GitHub releases list. |
+| **[Redpanda](https://docs.redpanda.com/streaming/current/get-started/quick-start/)** ([license](https://www.redpanda.com/legal/redpanda-community-edition-license), [archived source](https://github.com/redpanda-data/redpanda)) | Redpanda Community Edition License (updated 5 November 2026). Earlier docs say BSL 1.1. | Free for internal business use up to **50 cores in aggregate** across the whole legal entity, non-production included. No offering it as a streaming service, no embedding or redistributing it, no modifying it, no use to build a competing product. Enterprise features need a license key; a 30-day trial is built in. The software may send usage data to Redpanda. The source repository was archived and made read-only in November 2026; images remain. Not OSI open source. Older releases were under the Redpanda Business Source License 1.1 (copyright 2020), which turns each release into Apache-2.0 four years after its release date, so a release from before December 2022 is Apache-2.0 today. Check the release date in the GitHub releases list. Only the code under the BSL converts: the repository's `licenses/` folder also holds a second license (`rcl.md`) for enterprise-feature code, which does not. Docker images are not covered by the conversion; build from the old tag. We found no maintained fork of any older release (only one-star personal copies, mostly untouched since 2021 or 2022), so a four-year-old broker would also lack four years of fixes. The one community fork we found is Bento, an MIT fork of Benthos (now Redpanda Connect), which is a pipeline tool, not the broker. |
 
 ### Proprietary, for reference only
 
