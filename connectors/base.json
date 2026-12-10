@@ -453,7 +453,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://azure.microsoft.com/products/storage/blobs",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Microsoft_Azure.svg",
    "notes": "OSS release-notes v0.2 fixed a defect: \"can't ingest data sources in azure blob\".",
    "doc_url": "",
    "evidence": [
@@ -493,7 +493,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://azure.microsoft.com/products/data-factory",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Microsoft_Azure.svg",
    "notes": "Example: an ADF delta-load pipeline filters and loads data into an RDS table that Lightning then virtualizes; ADF itself is not queried directly by Zetaris.",
    "doc_url": "",
    "evidence": [
@@ -2224,7 +2224,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.sugarcrm.com/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/c/ce/SugarCRM_Logo.png",
    "notes": "POST to /rest/<version>/oauth2/token to obtain an access token.",
    "doc_url": "",
    "evidence": [
@@ -2459,7 +2459,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "Free, no key; needs a declared User-Agent with a contact e-mail and at most 10 requests/second. Licence ambiguous: query live, do not bulk-redistribute. Profiles join EDGAR to company_dns SIC.",
    "doc_url": "",
    "open_data": [
@@ -2493,7 +2493,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://company-dns.mediumroast.io/docs",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "Apache 2.0 service; NACE and Japan data CC BY 4.0. Rate limited: send a User-Agent of the form app_name user@domain.tld for the higher tier. Also used as the source of the USL materialized to Garage.",
    "doc_url": "",
    "open_data": [
@@ -2594,7 +2594,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://guide.data.gov.sg/developer-guide/real-time-apis",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "Singapore Open Data Licence v1.0. Documented limit 5 requests/minute and a tighter burst limit, so the script caches the raw table.",
    "doc_url": "",
    "open_data": [
@@ -2661,7 +2661,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://wikis.ec.europa.eu/display/EUROSTATHELP/API+Statistics+-+data+query",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "JSON-stat response with dynamic keys. No key. Licence commonly CC BY 4.0; confirm before reuse.",
    "doc_url": "",
    "open_data": [
@@ -2694,7 +2694,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.statcan.gc.ca/en/developers/wds/user-guide",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "Statistics Canada Open Licence. No key; 50 requests/second system-wide, 25 per IP.",
    "doc_url": "",
    "open_data": [
@@ -2727,7 +2727,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.abs.gov.au/statistics/application-programming-interfaces-apis/data-api-user-guide/using-api",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "SDMX-JSON response. No key. CC BY 3.0 AU by default (some datasets 4.0).",
    "doc_url": "",
    "open_data": [
@@ -2760,7 +2760,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://dev.socrata.com/docs/queries/",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "Public domain. Socrata returns a bare JSON array; the same pattern applies to other Socrata open-data portals. 71 rows in Zetaris matched the source's own count.",
    "doc_url": "",
    "open_data": [
@@ -2793,7 +2793,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Tracts_Blocks/MapServer/0",
-   "logo_url": "",
+   "logo_url": "https://api.iconify.design/bi/bar-chart-line.svg",
    "notes": "Public domain; credit the Census Bureau. ArcGIS 'features' array exploded into rows; the same pattern applies to other ArcGIS REST services. 71 rows matched the source's count.",
    "doc_url": "",
    "open_data": [
@@ -2976,7 +2976,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://azure.microsoft.com/products/analysis-services",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/f/fa/Microsoft_Azure.svg",
    "notes": "Notebook code pattern, not a GUI or SQL connector.",
    "doc_url": "",
    "evidence": [
