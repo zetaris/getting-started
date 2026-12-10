@@ -21,7 +21,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://aws.amazon.com/redshift/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Amazon-Redshift-Logo.svg",
    "notes": "PrestoDB has its own native redshift connector (0.290+); OR-policy: already covered via Spark.",
    "doc_url": "",
    "evidence": [
@@ -56,7 +56,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://aws.amazon.com/s3/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/b/bc/Amazon-S3-Logo.svg",
    "notes": "Serves both as a Lightning warehouse/metastore target and as a queryable file source; two kbase articles cover key-based and session-token-based auth.",
    "doc_url": "",
    "open_data": [
@@ -553,7 +553,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.collibra.com/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/5/58/Collibra-Logo-RGB-FullColor.png",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -1026,7 +1026,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://greenplum.org/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Greenplum_Logo.jpg",
    "notes": "No confident free logo URL located.",
    "doc_url": "",
    "evidence": [
@@ -1061,7 +1061,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.h2database.com/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/H2_logo.png",
    "notes": "Embedded/in-memory RDBMS; driver org.h2.Driver.",
    "doc_url": "",
    "evidence": [
@@ -1236,7 +1236,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.ibm.com/db2",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Logo_of_IBM_DB2_%282005%29.svg",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -1416,7 +1416,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.microsoft.com/dynamics-365",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/7/7e/Microsoft_Dynamics_365_Logo_%282021%E2%80%93present%29.svg",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -1446,7 +1446,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.microsoft.com/microsoft-365/excel",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/6/60/Microsoft_Office_Excel_%282025%E2%80%93present%29.svg",
    "notes": "The older kbase Azure Blob article lists Excel among its file formats. The current kbase overview (updated 2026-10-28) lists CSV, JSON, XML, Parquet, ORC, Delta and Avro, without Excel. Confirm Excel is still offered before publishing.",
    "doc_url": "",
    "evidence": [
@@ -1481,7 +1481,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://azure.microsoft.com/products/purview",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/e/e5/Microsoft_Purview_Logo.svg",
    "notes": "",
    "doc_url": "",
    "evidence": [
@@ -1511,7 +1511,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.microsoft.com/sql-server",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/4/41/Microsoft_SQL_Server_2025_icon.svg",
    "notes": "Listed as \"Mssql\" in OSS docs. PrestoDB has its own native sqlserver connector (0.290+); OR-policy: already covered via Spark.",
    "doc_url": "",
    "evidence": [
@@ -1731,7 +1731,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.oracle.com/database/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/5/50/Oracle_logo.svg",
    "notes": "kbase article covers on-prem and managed-service (e.g. Amazon RDS) Oracle. PrestoDB has its own native oracle connector (0.290+); OR-policy: already covered via Spark.",
    "doc_url": "",
    "evidence": [
@@ -1974,7 +1974,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://powerbi.microsoft.com/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/New_Power_BI_Logo.svg",
    "notes": "Connects via an installed ODBC DSN, default port 10000.",
    "doc_url": "",
    "evidence": [
@@ -2254,7 +2254,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.tableau.com/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/0/01/Tableau_Software_Logo_Small.png",
    "notes": "Connection string jdbc:zetaris:lightning@[host]:[port], default port 10000.",
    "doc_url": "",
    "evidence": [
@@ -2354,7 +2354,7 @@
    "status": "Supported",
    "roadmap_tier": "",
    "data_source_url": "https://www.vertica.com/",
-   "logo_url": "",
+   "logo_url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Vertica-OT.svg",
    "notes": "No confident free logo URL located.",
    "doc_url": "",
    "evidence": [
