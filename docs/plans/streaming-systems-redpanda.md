@@ -63,6 +63,16 @@ Keep the experiment under 50 cores and do not turn on any enterprise feature.
 
 **Pass:** steps 1 to 4. **Stop:** if registration cannot be made to work with either spelling, or messages never arrive, we record the failure under `known_to_fail/` and revise this plan.
 
+### Order of the brokers
+
+Run the same steps against each broker, one at a time, and keep the results side by side:
+
+1. **Redpanda**, the broker partners ask about.
+2. **Nisshi** ([nisshi.io](https://nisshi.io)). One Rust binary, Apache-2.0. Storage engines: memory, SQLite, PostgreSQL and S3. The docs rate PostgreSQL as production-ready, SQLite and memory as development-only, and S3 as experimental. No transactions on any engine, though the idempotent producer works. No HTTP produce endpoint; it has its own `nisshi cat produce` command. Its S3 engine is a chance to reuse the stores already tested. The docs name no release or image tag, only `latest`.
+3. **AutoMQ**. Apache-2.0 fork of Kafka that keeps data on S3 and needs it even for one node (the compose bundles MinIO). The open source edition has no enterprise features and a produce latency the docs put at 600 ms or more. Needs about 4 GB. Its docs show no single stable tag (1.5.5 in the quick start, 1.7.3 in the cluster guide, 1.7.6-rc0 as the latest release).
+
+Apache Kafka itself should be added as the baseline once the three above have run, because it defines what "compatible" means.
+
 ## If it works: `systems/streaming/`
 
 Built like the object store kit, and no larger than it needs to be:
