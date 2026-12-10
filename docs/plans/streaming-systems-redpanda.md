@@ -35,7 +35,7 @@ Not brokers: Strimzi (Apache-2.0) is a Kubernetes operator for Kafka. Apache Roc
 
 | System | License | Notes |
 |---|---|---|
-| **Redpanda** | Redpanda Community Edition License (updated 5 November 2026). Earlier docs say BSL 1.1. | Free for internal business use up to **50 cores in aggregate** across the whole legal entity, non-production included. No offering it as a streaming service, no embedding or redistributing it, no modifying it, no use to build a competing product. Enterprise features need a license key; a 30-day trial is built in. The software may send usage data to Redpanda. The source repository was archived and made read-only in November 2026; images remain. Not OSI open source. |
+| **Redpanda** | Redpanda Community Edition License (updated 5 November 2026). Earlier docs say BSL 1.1. | Free for internal business use up to **50 cores in aggregate** across the whole legal entity, non-production included. No offering it as a streaming service, no embedding or redistributing it, no modifying it, no use to build a competing product. Enterprise features need a license key; a 30-day trial is built in. The software may send usage data to Redpanda. The source repository was archived and made read-only in November 2026; images remain. Not OSI open source. Older releases were under the Redpanda Business Source License 1.1 (copyright 2020), which turns each release into Apache-2.0 four years after its release date, so a release from before December 2022 is Apache-2.0 today. Check the release date in the GitHub releases list. |
 
 ### Proprietary, for reference only
 
