@@ -246,9 +246,22 @@ The work ends in this order, each step on the user's go-ahead:
 
 1. Commit and push `systems/streaming-redpanda`, and open the PR.
 2. Add base connector rows for the three tested brokers (Redpanda, Nisshi, AutoMQ), so evidence can name them.
-3. Run each broker through the packaged kit (the Nisshi settings are prepared in the repository's `tmp/streaming/`) and create **three issues**, one per broker, with `evidence.py issue ... --submit`. Each carries the report, the claims (source PASS, sink not offered) and what the broker run still has to verify. The issues are what a tester closes to complete the testing of that broker. Each is filed only after the broker passes a live run of the packaged kit, which the earlier hand-run experiments (the same checks, other scripts) do not replace.
+3. Run each broker through the packaged kit (the Nisshi settings are prepared in the repository's `tmp/streaming/`) and create **three issues, one per broker**: Redpanda, Nisshi and AutoMQ. Each issue covers the **complete unencrypted path** for that broker: the packaged kit's live run, the report and claims (source PASS, sink not offered), the viewer check, and the Compose file reproducing the setup. An issue is filed with `evidence.py issue ... --submit` only after that broker passes a live run of the packaged kit; the earlier hand-run experiments used the same checks but other scripts and do not replace it. A tester closes the issue when the unencrypted path is verified.
 
-What no issue covers yet, and so what a full test still lacks: TLS and SASL, Avro, `s3a://` Parquet output, and the Apache Kafka baseline (`kafka.yml`). They are listed in section 12.4 of the SQL companion.
+## The encrypted path (later, decided 11 December 2026)
+
+Not part of the three issues, and not built now. It will cover **both** the Kafka brokers and the object stores, so one piece of work answers "does this run encrypted, end to end":
+
+- **Brokers:** TLS and SASL (`security.protocol` set to `SSL`, `SASL_PLAINTEXT` or `SASL_SSL`), which have never been run. The kit must add the settings and a probe that reports what the broker offers.
+- **Object stores:** TLS to the store (Zetaris reaches an `https://` endpoint with a certificate it must trust), for the object store kit and for the streaming output on `s3a://`.
+- **Setup tooling.** A tester cannot be expected to configure TLS on each store by hand. The stores need instructions or tooling, as the Garage installer already does for a plain-text install, so a store can be stood up with a certificate Zetaris trusts. This is extra work: a generated test CA and server certificate, the store's TLS configuration, and importing the CA into the Zetaris containers' trust store (the part most likely to fail). It is a separate task from the kit.
+- **The connector CSV.** Every record so far, and every one the three issues produce, tested plain text. The web team's CSV must not let a PASS read as "works encrypted". Decide before the next CSV is sent: either a third claim for transport (for example `tls`, PASS, FAIL or UNTESTED, shown in the row), or a fixed phrase in the notes column ("tested without TLS"). The first is cleaner but changes `scripts/connectors.py` and the evidence schema, so it is a decision for that work, not for this PR.
+
+Until the encrypted path passes, any statement of support for a broker or store is "unencrypted only".
+
+## Still untested after the three issues
+
+Avro, `s3a://` Parquet output on a plain-text store, and the Apache Kafka baseline (`kafka.yml`). They are listed in section 12.4 of the SQL companion, with TLS and SASL.
 
 ## What this does not decide
 
