@@ -31,7 +31,12 @@ def requirements_file() -> str:
     """The requirements file to name in install hints. A partner package has no
     scripts/requirements.txt; it holds the object store kit's own (JDBC, boto3, pyarrow)."""
     main = "scripts/requirements.txt"
-    return main if (ROOT / main).is_file() else "systems/object_stores/requirements.txt"
+    if (ROOT / main).is_file():
+        return main
+    for kit in ("systems/object_stores/requirements.txt", "systems/streaming/requirements.txt"):
+        if (ROOT / kit).is_file():
+            return kit
+    return "systems/object_stores/requirements.txt"
 
 
 class ZetarisError(RuntimeError):

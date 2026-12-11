@@ -73,7 +73,9 @@ def user_settings(schema: dict, group: str | None = None) -> list[dict]:
     return [s for s in schema["settings"] if s["audience"] == "user" and (group is None or s["group"] == group)]
 
 
-def env_example(schema: dict) -> str:
+def env_example(schema: dict, overrides: dict[str, str] | None = None) -> str:
+    """The example env file. `overrides` (baked settings only) are written as real lines, for a package built for one broker."""
+    overrides = overrides or {}
     out = [
         "# Copy this file to .env.local and fill it in.",
         "# .env.local holds secrets. Never commit it and never put it in a ZIP you share.",
@@ -93,7 +95,13 @@ def env_example(schema: dict) -> str:
             out += textwrap.wrap(desc, 76, initial_indent="# ", subsequent_indent="# ")
             if s.get("placeholder"):
                 out.append(f"# Example: {s['placeholder']}")
-            out.append(f"{s['name']}=" if s["required"] else f"# {s['name']}={s['default'] or ''}")
+            ov = overrides.get(s["name"], "") if s.get("bake") else ""
+            if s["required"]:
+                out.append(f"{s['name']}=")
+            elif ov and ov != (s["default"] or ""):
+                out.append(f"{s['name']}={ov}")
+            else:
+                out.append(f"# {s['name']}={s['default'] or ''}")
     return "\n".join(out) + "\n"
 
 

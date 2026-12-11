@@ -176,6 +176,7 @@ PATH_CHECKED = (".md", ".py", ".html", ".json", ".txt", ".example")
 PATH_EXEMPT_FILES = {"MANIFEST.txt", "SHA256SUMS"}  # provenance: names the builder
 PATH_EXEMPT_REFS = {
     ("scripts/zetaris_sql.py", "scripts/requirements.txt"),  # a branch that is only taken where the file exists
+    ("scripts/zetaris_sql.py", "systems/streaming/requirements.txt"),  # the same, for the other kit
     # The shipped companion guide cites the worked examples in the full repository (the help app and the PUDL chart).
     # They are examples to read there, not files the test needs, so the package does not carry them.
     ("docs/guides/zetaris-lightning-sql-companion.md", "examples/help-app"),

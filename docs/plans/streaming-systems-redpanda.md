@@ -189,7 +189,7 @@ The three brokers behaved the same through one protocol path, which is what a ki
 | `scripts/serve_viewer.py`, `viewer/index.html.tmpl` | A small local web server and page that shows a tester that their run worked (see below). |
 | `scripts/check_viewer.py`, `tests/` | Offline checks: no broker, no Zetaris, no network. |
 
-Shared helpers (`leaks.py`, `quiet.py`, `render.py`) are imported from `systems/object_stores/scripts/` and not copied. Partner packaging is left out of the first cut.
+Shared helpers (`leaks.py`, `quiet.py`, `render.py`) are imported from `systems/object_stores/scripts/` and not copied (only `leaks.py` is used). A partner package builder, `scripts/package.py` (a folder and a reproducible ZIP, with the same leak check, a `HOWTO.md` and an optional single Compose file), was added after the first cut.
 
 **Claims.** `source` PASS or FAIL from the counted chain. `sink` is FAIL ("not offered"), with a permanent INFO probe of `OUTPUT_FORMAT KAFKA` so the day Zetaris switches it on shows up in a report.
 
@@ -208,7 +208,7 @@ Shared helpers (`leaks.py`, `quiet.py`, `render.py`) are imported from `systems/
 
 **Feed.** Singapore NEA air temperature (chosen above); TfL BikePoint is the second source later.
 
-**Not in the first cut:** TLS and SASL variants, Avro, schema registries, managed services, transactions, partner packaging, and Zetaris pipelines as a destination. Add them only when a real run needs them.
+**Not in the first cut:** TLS and SASL variants, Avro, schema registries, managed services, transactions, and Zetaris pipelines as a destination. Add them only when a real run needs them.
 
 ### The test chain (design, 10 December 2026)
 
@@ -236,7 +236,7 @@ Alternatives checked, same day, all answered without a key: TfL BikePoint (795 d
 
 **Cleanup is longer than for objects:** stop the continuous query, drop the source, delete the topic, then delete the output objects.
 
-**Left out of the first cut:** TLS and SASL, Avro and schema registries, transactions, Zetaris pipelines as a destination, and partner packaging.
+**Left out of the first cut:** TLS and SASL, Avro and schema registries, transactions, and Zetaris pipelines as a destination.
 
 We build `systems/streaming/` after the Nisshi and AutoMQ runs, because they show how much the kit must flex between brokers.
 

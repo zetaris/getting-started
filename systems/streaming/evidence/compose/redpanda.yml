@@ -2,7 +2,7 @@
 # Development only: no authentication, plain text. Licence: Redpanda's Community Edition licence (source available, not
 # OSI open source): internal use up to 50 cores, no redistribution or hosting as a service. Read it before you use it.
 #
-#   cp ../../.env.example .env.local   # set KAFKA_BOOTSTRAP to <this host's IP>:19092, and add ADVERTISE_HOST=<this host's IP>
+#   Put ADVERTISE_HOST=<this host's IP> in a .env.local next to this file (the kit uses the same file; its KAFKA_BOOTSTRAP is <this host's IP>:19092)
 #   docker compose -f redpanda.yml --env-file .env.local up -d
 #
 # Zetaris connects to ADVERTISE_HOST:19092. Use the IP, not a .lan name: the Zetaris containers cannot resolve those.

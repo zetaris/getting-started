@@ -1,8 +1,10 @@
 # Kafka-compatible streaming: topic, streaming source, query, verify
 
 Scripts for testing that Zetaris can read from any Kafka-compatible broker, and for proving the result with counts. Verified
-against Zetaris 2.4.3.1. Run them from the repository root. The kit names no vendor: the brokers that were tested, with their
-versions and Compose files, are under [`evidence/`](evidence/compose/README.md).
+against Zetaris 2.4.3.1. Run them from the repository root. The kit names no vendor.
+<!--repo-only-start-->
+The brokers that were tested, with their versions and Compose files, are under [`evidence/`](evidence/compose/README.md).
+<!--repo-only-end-->
 
 **What it proves.** A REST feed (a saved snapshot, replayed from a file) is sent to a topic. Zetaris registers the topic as a
 streaming source, a continuous query writes it to Parquet, and the count, the distinct ids and the sum of the ids are compared
@@ -33,7 +35,11 @@ Set these in `.env.local` (gitignored). The scripts never print the key. The tab
 | `KAFKA_BROKER_VERSION` | no | no |  | Version of the broker you tested, recorded in the report and the evidence record so a result can be tied to a release. Blank records it as not stated. |
 <!-- settings-table:end -->
 
-Install the Kafka client in the venv: `.venv/bin/pip install -r systems/streaming/requirements.txt`. After editing `settings.json`, run `python3 systems/streaming/scripts/settings_docs.py --write`; `--check` fails if the example env file, this table or the setting names used in the scripts have drifted.
+Install the Kafka client in the venv: `.venv/bin/pip install -r systems/streaming/requirements.txt`.
+
+<!--repo-only-start-->
+After editing `settings.json`, run `python3 systems/streaming/scripts/settings_docs.py --write`; `--check` fails if the example env file, this table or the setting names used in the scripts have drifted.
+<!--repo-only-end-->
 
 ## The scripts
 
@@ -46,10 +52,10 @@ Install the Kafka client in the venv: `.venv/bin/pip install -r systems/streamin
 | `report.py` | Runs the whole chain and writes a PASS, FAIL, SKIP or INFO report (JSON and Markdown). `--dry-run` prints the plan; `--keep` leaves the stream for the viewer. | Broker topic, Zetaris stream (both removed at the end unless `--keep`) |
 | `evidence.py` | Turns a report into an evidence record and a connector-evidence issue (`record`, `issue`). Dry run unless `--submit`. | The record file |
 | `serve_viewer.py` | A small local web server and page that show a tester that their run worked. | No (read-only SQL) |
-| `check_viewer.py`, `settings_docs.py` | Repository checks: the viewer renders, escapes and loads nothing external; the settings, example env file and README agree. | No |
-| `lib.py`, `serve_viewer_shared.py` | Settings and names for a run; the read-only statement check shared with the object store viewer. | No |
+| `check_viewer.py`, `settings_docs.py`, `package.py` | Repository only: the viewer and settings checks, and the builder of a test package for a partner. | No |<!--repo-only-->
+| `lib.py`, `serve_viewer_shared.py` | Settings and names for a run; the read-only statement check the viewer uses. | No |
 
-`leaks.py` and `quiet.py` are shared from `systems/object_stores/scripts/`, not copied.
+`leaks.py`, the check that no value from `.env.local` reaches a report, is shared from `systems/object_stores/scripts/`, not copied.
 
 ## Run order
 
@@ -95,7 +101,7 @@ python3 systems/streaming/scripts/evidence.py issue  reports/<report>.json --con
 
 `viewer/index.html.tmpl` is a three-tab page in the Zetaris light theme: **Run** (did it work: the verdict, the claims, the counts at every hop, both batches and every check), **Live** (count the stream's rows, once or every five seconds, and ask read-only questions), and **Recipe** (the commands for your run). Run `report.py --keep`, open the page, then send more messages with `produce.py` and watch the count on the Live tab grow; when you are done, remove the stream with `stream.py drop` and the topic with `produce.py --delete-topic`.
 
-The server listens on 127.0.0.1 only, keeps the API key on the server, accepts one read-only statement per call, requires its own request header, and serves a report only after checking it against every value in `.env.local`. The page loads nothing from another site. `check_viewer.py` runs without a browser.
+The server listens on 127.0.0.1 only, keeps the API key on the server, accepts one read-only statement per call, requires its own request header, and serves a report only after checking it against every value in `.env.local`. The page loads nothing from another site.
 
 ## What was found
 
@@ -107,6 +113,7 @@ The server listens on 127.0.0.1 only, keeps the API key on the server, accepts o
 
 The longer write-up, with the exact errors, is in the [SQL companion](../../docs/guides/zetaris-lightning-sql-companion.md#12-streaming-from-kafka-compatible-brokers).
 
+<!--repo-only-start-->
 ## Tests
 
 No broker, no Zetaris and no network are needed:
@@ -116,3 +123,24 @@ python3 -m unittest discover systems/streaming/tests
 python3 systems/streaming/scripts/check_viewer.py
 python3 systems/streaming/scripts/settings_docs.py --check
 ```
+
+## Building a package for a partner
+
+`scripts/package.py` builds a test package of this kit for one partner, as a folder and a ZIP. It reads `.env.local` (or `--env-file`); add these lines to it:
+
+```bash
+PACKAGE_PARTNER=acme              # required: letters, digits, hyphens; part of the ZIP name
+KAFKA_BROKER_VENDOR=Acme          # optional: the broker's name, baked into the documents, the viewer and .env.example
+KAFKA_BROKER_PRODUCT=BrokerX
+KAFKA_BROKER_VERSION=1.2.3        # optional: baked into .env.example
+PACKAGE_COMPOSE=<name>            # optional: ship evidence/compose/<name>.yml (comma-separated; none by default)
+PACKAGE_DENY_WORDS=Other,Names    # optional: words that must not appear anywhere
+```
+
+```bash
+python3 systems/streaming/scripts/package.py --dry-run               # build and check in memory; write nothing
+python3 systems/streaming/scripts/package.py --out tmp/streaming     # write <out>/<name>/ and the ZIP
+```
+
+The package keeps this repository's paths, so every command runs the same there. It holds the kit, the helper scripts it uses, the two SQL guides, the feed snapshot, the Zetaris font and logo, a `HOWTO.md` for the live run, a `MANIFEST.txt` and `SHA256SUMS`. Every other value in `.env.local` (the key, the broker's address, the output folder, your login name and home folder) is never copied, and **the build fails and writes nothing if any of them appears in any file**, in memory or in the ZIP read back from disk. It also fails on a file that must never be packaged, an unresolved template token, a path a document names that the package lacks, and a denied word. The same inputs and `--date` give the same ZIP.
+<!--repo-only-end-->
