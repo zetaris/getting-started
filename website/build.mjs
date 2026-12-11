@@ -39,6 +39,11 @@ const groups = [
       route: 'systems/object_stores/HOWTO.html',
       base: '.',
     }],
+    ['systems/streaming/HOWTO.md.tmpl', 'Streaming step by step', {
+      render: ['systems/streaming/scripts/render.py', 'systems/streaming/HOWTO.md.tmpl'],
+      route: 'systems/streaming/HOWTO.html',
+      base: '.',
+    }],
   ]],
   ['Agents and scripts', [
     ['docs/connections/client-setup.md', 'Client setup'],

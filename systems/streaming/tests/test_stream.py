@@ -382,6 +382,19 @@ class ReportTests(unittest.TestCase):
         self.assertIn(NAMES.topic, text)
 
 
+class WebsiteRenderTests(unittest.TestCase):
+    def test_the_guide_renders_with_no_token_left_and_no_vendor_name(self):
+        import render as site
+        out = site.render((HERE.parent / "HOWTO.md.tmpl").read_text(encoding="utf-8"))
+        self.assertNotIn("{{", out)
+        self.assertTrue(out.startswith("# Kafka-compatible broker streaming test"))
+
+    def test_an_unknown_token_is_refused(self):
+        import render as site
+        with self.assertRaises(ValueError):
+            site.render("{{NOPE}}")
+
+
 class LocalReadbackTests(unittest.TestCase):
     RB = lib.Settings(**{**SETTINGS.__dict__, "readback": True})
 
