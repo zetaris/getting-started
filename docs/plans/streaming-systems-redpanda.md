@@ -240,6 +240,16 @@ Alternatives checked, same day, all answered without a key: TfL BikePoint (795 d
 
 We build `systems/streaming/` after the Nisshi and AutoMQ runs, because they show how much the kit must flex between brokers.
 
+## Finish: commit, PR, then three issues
+
+The work ends in this order, each step on the user's go-ahead:
+
+1. Commit and push `systems/streaming-redpanda`, and open the PR.
+2. Add base connector rows for the three tested brokers (Redpanda, Nisshi, AutoMQ), so evidence can name them.
+3. Run each broker through the packaged kit (the Nisshi settings are prepared in the repository's `tmp/streaming/`) and create **three issues**, one per broker, with `evidence.py issue ... --submit`. Each carries the report, the claims (source PASS, sink not offered) and what the broker run still has to verify. The issues are what a tester closes to complete the testing of that broker. Each is filed only after the broker passes a live run of the packaged kit, which the earlier hand-run experiments (the same checks, other scripts) do not replace.
+
+What no issue covers yet, and so what a full test still lacks: TLS and SASL, Avro, `s3a://` Parquet output, and the Apache Kafka baseline (`kafka.yml`). They are listed in section 12.4 of the SQL companion.
+
 ## What this does not decide
 
 - Whether to test Apache Kafka and a second open source system (Nisshi, AutoMQ) after Redpanda. Probably yes, with the same kit, to give the list a baseline.
