@@ -110,6 +110,26 @@ We listed the class names and disassembled the streaming classes in the driver c
 
 Conclusion: `sink` is FAIL for Zetaris 2.4.3.1, not merely untested: there is no documented or hidden path that writes to Kafka. The product question is sharper: the `KAFKA` output format exists in the code and is switched off.
 
+### Nisshi result (11 December 2026)
+
+Nisshi 0.9.0 (image `ghcr.io/nisshi-io/nisshi:latest`, digest `sha256:1ed354df8f972f7b26378a099888512d9ad16d4609433389ff2f93cefb235c74`, SQLite storage) on the same host, no authentication, plain text, port 9092. Zetaris 2.4.3.1.
+
+| Check | Result |
+|---|---|
+| API probe | OK, 37 APIs (Redpanda: 46): Produce v3..v11, Fetch v0..v17, Metadata v0..v12, ApiVersions, CreateTopics, InitProducerId, consumer groups, SASL |
+| Reachable from the Zetaris driver container | PASS (by IP) |
+| Register streaming source over REST (`PLAINTEXT`) | PASS |
+| Produce with `kafka-python` 3.0.13 | PASS |
+| Read, 3 partitions, 50 messages | PASS: 50 rows, 50 distinct ids, id sum 1275 (partition offsets 22, 17, 11) |
+| Second batch of 25 while the query ran | PASS: 75 rows, 75 distinct ids, id sum 2850 |
+| Write to Kafka (sink) | FAIL, same as Redpanda: not offered |
+
+Notes:
+- The binary is `/nisshi` and is not on the container's PATH, so `docker exec nisshi-experiment /nisshi topic create <name>` (the topic got 3 partitions by default; Redpanda's had 1).
+- The Zetaris steps are identical to Redpanda's. Nothing broker-specific is needed, which is the point of testing the Kafka protocol and not a broker.
+
+**Checkpoints survive `DROP` and are keyed by name (finding).** The first Nisshi attempt re-used the stream name `exp_stream` and failed with `_spark_metadata/0 doesn't exist (latestId: 6, compactInterval: 10)`. Zetaris keeps each streaming query's checkpoint under `/home/zetaris/customer-data/streaming/chkptr/<hash>/<source>/<aggregation>`, and `DROP STREAMING AGGREGATION TABLE` and `DROP STREAMING DATASOURCE` leave it behind. The new query resumed at the old batch number (5) with the old broker's offsets, while the new output folder had no earlier metadata. Using a new stream name and output path fixed it. For the kit: every run uses a unique stream name (for example with a run id), or deletes the checkpoint folder as part of cleanup, and cleanup reports the checkpoint folder as something only the Zetaris host can remove. The earlier clean-slate check looked only at the output folder.
+
 ### Why a SQL write to Kafka fails (11 December 2026)
 
 Three variants of `CREATE TABLE ... USING kafka ... AS SELECT` were run against Zetaris 2.4.3.1, each with the topic's high watermark checked afterward (always 0, nothing written, no catalog entry left behind). Each failed at a different Spark check, in order:
