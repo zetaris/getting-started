@@ -82,6 +82,18 @@ Redpanda v26.3.2, single node in Docker on a LAN host, plain text, no authentica
 
 **Settled.** Only the `PLAINTEXT` spelling was tried; the SASL spelling is still open. The two other brokers and the sink probe are still to do.
 
+### Second result: outage and restart (10 to 11 December 2026)
+
+The same Redpanda broker became unreachable for about two hours when the test computer left the LAN. What the Zetaris driver log and the counts showed:
+
+- **The query dies silently.** At 22:46 the Kafka offset reader timed out, retried three times about a minute apart, and at 22:48:52 the log says `MicroBatchExecution: Query [...] terminated with error`. Nothing restarted it in the following two hours, with the driver up for 44 hours.
+- **The catalog still lists it.** `SHOW STREAMING AGGREGATION TABLES` kept showing the dead aggregation, since it reads stored registration, not the running job. A health check has to look at output files or the driver log, not at `SHOW`.
+- **Recovery is manual, and it loses nothing.** `DROP STREAMING AGGREGATION TABLE <source>.<table>` leaves the output files in place. Registering the same aggregation again, with the same name and output path, resumed from the saved offset: it read the 50 messages that arrived while the query was down plus 25 new ones. Final count 150 rows, 125 distinct ids, id sum 10,075, which is exactly what was on the topic (150 messages, ids 76 to 100 sent twice by a repeated command). No loss, and none added by the restart.
+- **Option mapping.** The log shows Zetaris turning `kafka.topic` into Spark's `subscribe`, with `failOnDataLoss=false` and `security.protocol=PLAINTEXT`. The writer's option is `topic`, which is why the `USING kafka` write attempt fell into the reader path.
+- **Kafka client.** `kafka-python` 3.0.13 produced to Redpanda over the Kafka protocol without error.
+
+For the kit: add a check that kills the broker connection for a short time, confirm the query's output stops, re-register, and confirm the counts catch up with nothing lost. Record the time to failure.
+
 ### Is there a hidden Kafka sink? (read-only look at Zetaris 2.4.3.1, 10 December 2026)
 
 We listed the class names and disassembled the streaming classes in the driver container's `com.zetaris.ndp-sql-2.4.3.1.jar`. We changed nothing and ran no statement.
