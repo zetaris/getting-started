@@ -182,6 +182,16 @@
       "bake": true
     },
     {
+      "name": "STREAM_READBACK",
+      "group": "run",
+      "secret": false,
+      "required": false,
+      "default": "yes",
+      "audience": "user",
+      "description": "With local output, read the Parquet back through Zetaris (a filestore table over the run's folder) and compare the counts. yes or no. With STREAM_OUTPUT=s3 the read-back always runs.",
+      "bake": true
+    },
+    {
       "name": "S3_ENDPOINT_URL",
       "group": "object_store",
       "secret": false,

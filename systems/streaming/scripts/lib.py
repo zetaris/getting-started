@@ -92,6 +92,7 @@ class Settings:
     output: str = "local"
     s3: S3Cfg | None = None
     s3_style: str = "hadoop"
+    readback: bool = False
 
     @property
     def broker_name(self) -> str:
@@ -122,13 +123,16 @@ def load_settings() -> Settings:
     out_dir = s3.base if s3 else _setting("STREAM_OUT_DIR").rstrip("/")
     if not s3 and (not PATH_RE.match(out_dir) or ".." in out_dir):
         raise SettingsError("STREAM_OUT_DIR must be an absolute path of letters, digits and _ . / -")
+    rb = _setting("STREAM_READBACK").lower()
+    if rb not in ("yes", "no"):
+        raise SettingsError("STREAM_READBACK must be yes or no")
     feed = _setting("STREAM_FEED")
     if feed not in ("singapore-air-temperature", "synthetic"):
         raise SettingsError("STREAM_FEED must be singapore-air-temperature or synthetic")
     return Settings(bootstrap, zb, prefix, _int("KAFKA_PARTITIONS", 1, 12), feed, _int("STREAM_BATCH_1", 1, 5000),
                     _int("STREAM_BATCH_2", 0, 5000), out_dir, _int("STREAM_WAIT_SECONDS", 10, 1800),
                     _setting("KAFKA_BROKER_VENDOR"), _setting("KAFKA_BROKER_PRODUCT"), _setting("KAFKA_BROKER_VERSION"),
-                    output, s3, style)
+                    output, s3, style, bool(s3) or rb == "yes")
 
 
 def base_prefix() -> str:

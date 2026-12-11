@@ -85,5 +85,6 @@ python3 systems/streaming/scripts/evidence.py issue reports/<report>.json --conn
 | `data.batch1` counts fewer rows | Wait longer: raise `STREAM_WAIT_SECONDS`. Then keep the run (`--keep`) and look in the viewer. |
 | `_spark_metadata/0 doesn't exist` | A stream name was reused. Every run uses a new name; do not edit the run id by hand. |
 | `data.batch1` fails but both `output.` checks pass | The files reached the store, but Zetaris cannot read the stream's own table from it. That is a finding: send the report. |
+| `output.readback` fails with local output | Zetaris could not read the Parquet back from the output folder (`STREAM_READBACK=no` turns the check off). Look in the folder first: with the local store mount (install guide, section 2.5) the files are in `~/zetaris-local-store/streaming/<run>/`. If they are there and the count is wrong, the batches had not all been written when the check read them; raise `STREAM_WAIT_SECONDS`. |
 | `output.objects` fails | Zetaris did not write to the store: the key or endpoint in the stream's options was refused, or the endpoint is not reachable from Zetaris. Look in the Zetaris driver log. Try `STREAM_S3_OPTIONS=zetaris` once. |
 | The report is not written (exit code 2) | A value from `.env.local` was still in it after redaction. Nothing was written; tell the maintainer. |

@@ -60,9 +60,13 @@ def readback_db(names: lib.Names) -> str:
     return "ZSTREAM_" + names.run_id.upper()
 
 
-def readback_register_sql(names: lib.Names, s3: lib.S3Cfg, mask: bool = False) -> str:
-    """Register the run's S3 folder as a Lightning filestore table, so Zetaris reads the Parquet back from the store itself.
-    The credentials use Zetaris's own option names, the ones the object store kit's read-back uses."""
+def readback_register_sql(names: lib.Names, s3: lib.S3Cfg | None = None, mask: bool = False) -> str:
+    """Register the run's output folder as a Lightning filestore table, so Zetaris reads the Parquet back itself.
+    For an object store the credentials use Zetaris's own option names, the ones the object store kit's read-back uses;
+    a local folder is addressed as file:// and needs none."""
+    if s3 is None:
+        return (f'CREATE LIGHTNING FILESTORE TABLE {READBACK_TABLE} FROM {readback_db(names)} FORMAT PARQUET OPTIONS '
+                f'(PATH "file://{names.out_path}", inferSchema "true")')
     return (f'CREATE LIGHTNING FILESTORE TABLE {READBACK_TABLE} FROM {readback_db(names)} FORMAT PARQUET OPTIONS '
             f'(PATH "{names.out_path}", {s3_options(s3, "zetaris", mask)}, inferSchema "true")')
 
@@ -114,8 +118,8 @@ def parse_count(rows: list) -> dict:
 def statements(cmd: str, names: lib.Names, st: lib.Settings, mask: bool = False) -> list[str]:
     """The statements for a command. `mask` hides the store's key and secret, for anything printed."""
     sample = feed.messages(feed.readings_for(st.feed), 1, 1)[0]
-    if cmd in ("readback", "readback-drop") and not st.s3:
-        raise ValueError("readback needs STREAM_OUTPUT=s3")
+    if cmd in ("readback", "readback-drop") and not st.readback:
+        raise ValueError("readback is off (STREAM_READBACK=no)")
     return {"register": lambda: [register_sql(names, st.zetaris_bootstrap, sample)],
             "aggregate": lambda: [aggregate_sql(names, st.s3, st.s3_style, mask)], "count": lambda: [count_sql(names)],
             "show": lambda: show_sql(names), "drop": lambda: drop_sql(names),

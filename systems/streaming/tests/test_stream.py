@@ -95,7 +95,7 @@ class FakeChannel:
 
 
 S3 = lib.S3Cfg("http://192.0.2.20:3900", "zetaris-test", "GKfakeaccesskey00001", "fakesecretvalue0000000002", "stream-test/mike", "us-east-1", "path")
-S3_SETTINGS = lib.Settings(**{**SETTINGS.__dict__, "output": "s3", "s3": S3, "out_dir": S3.base})
+S3_SETTINGS = lib.Settings(**{**SETTINGS.__dict__, "output": "s3", "s3": S3, "out_dir": S3.base, "readback": True})
 S3_NAMES = lib.make_names("t", S3.base, "abc123")
 
 
@@ -380,6 +380,38 @@ class ReportTests(unittest.TestCase):
         text = report.plan_text(SETTINGS, NAMES, feed.readings_for(SETTINGS.feed))
         self.assertIn("REGISTER STREAMING DATASOURCE", text)
         self.assertIn(NAMES.topic, text)
+
+
+class LocalReadbackTests(unittest.TestCase):
+    RB = lib.Settings(**{**SETTINGS.__dict__, "readback": True})
+
+    def test_the_local_output_is_read_back_and_the_counts_match(self):
+        rep, ch, _ = run(settings=self.RB)
+        rep.readback = True
+        d = doc_of(rep)
+        by = {c["id"]: c["status"] for c in d["checks"]}
+        self.assertEqual(by["output.readback"], "PASS")
+        self.assertNotIn("output.objects", by)
+        self.assertEqual(d["hops"][-1]["label"], "Output files")
+        self.assertTrue(any('PATH "file://' in s for s in ch.sent))
+        self.assertTrue(any(s.startswith("DROP LIGHTNING DATABASE ZSTREAM_") for s in ch.sent))
+
+    def test_a_failed_readback_fails_the_source_claim(self):
+        rep, _, _ = run(settings=self.RB)
+        rep.readback = True
+        rep.checks = [c for c in rep.checks if c.id != "output.readback"]
+        rep.add("output.readback", "x", "FAIL", "boom")
+        self.assertEqual(doc_of(rep)["claims"]["source"], "FAIL")
+
+    def test_readback_off_runs_no_readback(self):
+        rep, ch, _ = run()
+        self.assertIsNone(rep.get("output.readback"))
+        self.assertFalse(any("FILESTORE" in s for s in ch.sent))
+
+    def test_the_local_statement_needs_no_credentials(self):
+        sql = stream.readback_register_sql(NAMES)
+        self.assertIn('PATH "file://', sql)
+        self.assertNotIn("awsAccess", sql)
 
 
 class S3OutputTests(unittest.TestCase):

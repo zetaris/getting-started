@@ -117,6 +117,7 @@ ol.steps li > p { margin-bottom: 8px; }
   <section aria-labelledby="h-live">
     <h2 id="h-live">Watch the count grow</h2>
     <p class="lede">Run <code>report.py --keep</code> to leave the stream running, then send more messages (the Recipe tab has the command) and watch the number here. The page only reads; it never changes anything.</p>
+    <p class="lede" id="live-note" hidden></p>
     <label for="table-name">Table to count (source.query)</label>
     <input type="text" id="table-name" autocomplete="off" spellcheck="false" placeholder="st_261211144134.st_261211144134_out">
     <div class="row"><button id="count-btn">Count rows</button><button id="auto-btn" class="secondary" aria-pressed="false">Refresh every 5 seconds: off</button></div>
@@ -221,7 +222,11 @@ function renderReport(doc) {
   for (const o of doc.observations || []) obs.append(h("p", {}, o));
 
   const s = doc.stream || {};
-  if (s.source && s.aggregation) {
+  const cleaned = (doc.checks || []).some((c) => c.id === "cleanup" && c.status === "PASS");
+  const note = $("live-note");
+  note.hidden = !cleaned;
+  if (cleaned) note.textContent = "This run was cleaned up, so its stream and table are gone and there is nothing live to count. The Parquet it wrote is still in the output folder. To watch a live count, run report.py --keep and reload this page.";
+  if (s.source && s.aggregation && !cleaned) {
     $("table-name").value = `${s.source}.${s.aggregation}`;
     $("sql").value = $("sql").value.replace("<source>.<query>", `${s.source}.${s.aggregation}`);
   }
@@ -267,6 +272,9 @@ $("file").addEventListener("change", async (ev) => {
   } catch (e) { $("file-note").textContent = "Could not read that file: " + e.message; }
 });
 
+function friendly(m) {
+  return /TABLE_OR_VIEW_NOT_FOUND/.test(m) ? "That table does not exist (any more). A run without --keep drops its stream and table when it finishes. Run report.py --keep, reload this page and try again." : m;
+}
 const NAME = /^[A-Za-z][A-Za-z0-9_]*\.[A-Za-z][A-Za-z0-9_]*$/;
 async function countNow() {
   const name = $("table-name").value.trim();
@@ -277,7 +285,7 @@ async function countNow() {
     const [n, d, s] = out.rows[0] || [0, 0, 0];
     $("live-n").textContent = fmt(n);
     $("live-detail").textContent = `${fmt(d)} distinct ids, id sum ${fmt(s)}, read at ${new Date().toLocaleTimeString()}`;
-  } catch (e) { $("live-err").textContent = e.message; }
+  } catch (e) { $("live-err").textContent = friendly(e.message); }
 }
 $("count-btn").addEventListener("click", countNow);
 $("auto-btn").addEventListener("click", () => {
@@ -293,7 +301,7 @@ $("sql-btn").addEventListener("click", async () => {
     $("sql-head").replaceChildren(h("tr", {}, out.columns.map((c) => h("th", {}, c))));
     $("sql-body").replaceChildren(...out.rows.map((r) => h("tr", {}, r.map((v) => h("td", { class: "num" }, v == null ? "" : String(v))))));
     $("sql-out").hidden = false;
-  } catch (e) { $("sql-err").textContent = e.message; }
+  } catch (e) { $("sql-err").textContent = friendly(e.message); }
 });
 loadLatest();
 </script>

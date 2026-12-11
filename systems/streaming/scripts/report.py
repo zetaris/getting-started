@@ -43,6 +43,7 @@ KIND = "zetaris-streaming-report"
 SCHEMA_VERSION = 1
 SOURCE_CHECKS = ("stream.register", "stream.aggregate", "data.batch1", "data.batch2", "broker.offsets")
 OUTPUT_CHECKS = ("output.objects", "output.readback")  # added to the source claim when the output goes to an object store
+LOCAL_CHECKS = ("output.readback",)  # and just the read-back for local output
 POLL_SECONDS = 5
 
 
@@ -56,8 +57,9 @@ class Check:
 
 
 class RunReport:
-    def __init__(self, broker: dict, names: lib.Names, feed_name: str, kept: bool, s3_output: bool = False) -> None:
+    def __init__(self, broker: dict, names: lib.Names, feed_name: str, kept: bool, s3_output: bool = False, readback: bool = False) -> None:
         self.broker, self.names, self.feed_name, self.kept, self.s3_output = broker, names, feed_name, kept, s3_output
+        self.readback = readback
         self.checks: list[Check] = []
         self.hops: list[dict] = []
         self.observations: list[str] = []
@@ -84,7 +86,7 @@ class RunReport:
         return "INCOMPLETE" if any(c.status == "SKIP" for c in req) else "PASS"
 
     def claims(self) -> dict:
-        needed = SOURCE_CHECKS + (OUTPUT_CHECKS if self.s3_output else ())
+        needed = SOURCE_CHECKS + (OUTPUT_CHECKS if self.s3_output else LOCAL_CHECKS if self.readback else ())
         got = [(self.get(i).status if self.get(i) else "SKIP") for i in needed]
         source = "PASS" if all(s == "PASS" for s in got) else "FAIL" if "FAIL" in got else "UNTESTED"
         probe = self.get("sink.probe")
@@ -138,7 +140,8 @@ def run_chain(rep: RunReport, st: lib.Settings, ch, ops, *, readings: list[dict]
               "stream.aggregate": "Zetaris starts the continuous query", "data.batch1": "First batch: the counts match at Zetaris",
               "data.batch2": "Second batch, sent while the query runs: the counts match", "broker.offsets": "The topic holds exactly what was sent",
               "output.objects": "Zetaris wrote Parquet files to the object store",
-              "output.readback": "Zetaris reads the Parquet back from the object store: the counts match"}
+              "output.readback": ("Zetaris reads the Parquet back from the object store: the counts match" if st.s3
+                                 else "Zetaris reads the Parquet back from the output folder: the counts match")}
 
     def stop_after(failed_id: str) -> None:
         for cid in order[order.index(failed_id) + 1:]:
@@ -248,8 +251,8 @@ def run_chain(rep: RunReport, st: lib.Settings, ch, ops, *, readings: list[dict]
         expected = {"rows": want["count"], "distinct": want["distinct_ids"], "id_sum": want["id_sum"]}
         data = {"expected": expected, "got": got, "seconds": round(secs, 1)}
         if got == expected:
-            rep.hops.append({"hop": "store", "label": "Object store", **got})
-            return "PASS", f"{expected['rows']} rows, {expected['distinct']} distinct ids, id sum {expected['id_sum']}, read from the store", data
+            rep.hops.append({"hop": "store", "label": "Object store" if st.s3 else "Output files", **got})
+            return "PASS", f"{expected['rows']} rows, {expected['distinct']} distinct ids, id sum {expected['id_sum']}, read back from the output", data
         return "FAIL", f"expected {expected}, got {got}" + (f" ({err})" if err and not got else ""), data
 
     # The object store checks stand on their own: they run even when an earlier check failed, because they say where the chain broke.
@@ -264,6 +267,10 @@ def run_chain(rep: RunReport, st: lib.Settings, ch, ops, *, readings: list[dict]
         rep.skip("output.readback", titles["output.readback"], "not run: no object store client was available")
     elif st.s3:
         rep.skip("output.objects", titles["output.objects"], "not run: the query was not started")
+        rep.skip("output.readback", titles["output.readback"], "not run: the query was not started")
+    elif st.readback and made["aggregation"]:
+        step("output.readback", do_readback)
+    elif st.readback:
         rep.skip("output.readback", titles["output.readback"], "not run: the query was not started")
 
     # Does anything write TO Kafka? Expected to be refused. INFO only: the answer is a fact, not a verdict.
@@ -290,7 +297,7 @@ def run_chain(rep: RunReport, st: lib.Settings, ch, ops, *, readings: list[dict]
                 f"then produce.py --run-id {names.run_id} --delete-topic", required=False)
         return
     problems, deleted = [], []
-    readback_drop = stream.readback_drop_sql(names) if st.s3 else ["", ""]
+    readback_drop = stream.readback_drop_sql(names) if st.readback else ["", ""]
     for what, made_it, action in (("the read-back table", made["readback"], lambda: ch.run(readback_drop[0], 5)),
                                   ("the read-back database", made["readback_db"], lambda: ch.run(readback_drop[1], 5)),
                                   ("the query", made["aggregation"], lambda: ch.run(stream.drop_sql(names)[0], 5)),
@@ -383,17 +390,20 @@ def plan_text(st: lib.Settings, names: lib.Names, readings: list[dict]) -> str:
              f"  2. send {st.batch1} messages (ids 1..{st.batch1}) after registering; then {st.batch2} more while the query runs",
              f"  3. read the count back through Zetaris at {names.source}.{names.aggregation}; wait up to {st.wait}s per batch"]
     n = 4
+    if st.readback and not st.s3:
+        parts += [f"  {n}. read the Parquet back through Zetaris (a filestore table over the run's folder) and compare the counts"]
+        n += 1
     if st.s3:
         parts += [f"  {n}. list the Parquet files Zetaris wrote to the object store's run folder, then read them back through Zetaris (a filestore table) and compare the counts"]
         n += 1
     parts += [f"  {n}. ask whether OUTPUT_FORMAT KAFKA is offered (expected: refused)",
-              f"  {n + 1}. drop the query, the source and the topic" + (", the read-back table, and delete this run's files from the store" if st.s3 else "") + " (not with --keep)",
+              f"  {n + 1}. drop the query, the source and the topic" + ((", the read-back table, and delete this run's files from the store" if st.s3 else ", and the read-back table") if st.readback else "") + " (not with --keep)",
               "", "Statements sent to Zetaris" + (" (the store's key and secret are shown as <redacted>)" if st.s3 else "") + ":", ""]
     stmts = [stream.register_sql(names, st.zetaris_bootstrap, first), stream.aggregate_sql(names, st.s3, st.s3_style, mask=True), stream.count_sql(names)]
-    if st.s3:
+    if st.readback:
         stmts += [stream.readback_create_db_sql(names), stream.readback_register_sql(names, st.s3, mask=True), stream.readback_count_sql(names)]
     stmts += [stream.sink_probe_sql(names, st.zetaris_bootstrap), *stream.drop_sql(names)]
-    if st.s3:
+    if st.readback:
         stmts += stream.readback_drop_sql(names)
     for s in stmts:
         parts += [s, ""]
@@ -440,7 +450,7 @@ def main() -> int:
     except (z.ZetarisError, KafkaError, SystemExit) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
-    rep = RunReport(broker, names, st.feed, a.keep, s3_output=bool(st.s3))
+    rep = RunReport(broker, names, st.feed, a.keep, s3_output=bool(st.s3), readback=st.readback)
     run_chain(rep, st, ch, ops, readings=readings, keep=a.keep, store=store)
     when = datetime.datetime.now(datetime.timezone.utc)
     doc = rep.to_dict(when, environment(ch))

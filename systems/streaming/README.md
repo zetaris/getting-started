@@ -33,6 +33,7 @@ Set these in `.env.local` (gitignored). The scripts never print the key. The tab
 | `STREAM_WAIT_SECONDS` | no | no | `120` | How long to wait for each batch to reach the output before the check fails. |
 | `STREAM_OUTPUT` | no | no | `local` | Where Zetaris writes the Parquet output: local (a folder inside the Zetaris driver container, STREAM_OUT_DIR) or s3 (the object store below, the complete test). |
 | `STREAM_S3_OPTIONS` | no | no | `hadoop` | How the store's credentials are named in the stream's OUTPUT_OPTIONS: hadoop (fs.s3a.*) or zetaris (awsAccessKeyId and so on). Only used when STREAM_OUTPUT is s3. |
+| `STREAM_READBACK` | no | no | `yes` | With local output, read the Parquet back through Zetaris (a filestore table over the run's folder) and compare the counts. yes or no. With STREAM_OUTPUT=s3 the read-back always runs. |
 | `S3_ENDPOINT_URL` | no | no |  | The store's endpoint URL, with http:// or https:// and no bucket. Zetaris must reach it by this address, so use an IP address. |
 | `S3_BUCKET` | no | no |  | An existing bucket. Required when STREAM_OUTPUT is s3. |
 | `S3_ACCESS_KEY` | no | yes |  | Access key id with read, write and delete on the bucket. Required when STREAM_OUTPUT is s3. |
@@ -92,6 +93,7 @@ Each check is **PASS**, **FAIL**, **SKIP** (not run, with the reason) or **INFO*
 | `stream.aggregate` | Zetaris starts the continuous query. |
 | `data.batch1`, `data.batch2` | After each batch, the row count, the distinct ids and the id sum at Zetaris equal what was sent. The second batch is sent while the query runs. |
 | `broker.offsets` | The topic holds exactly what was sent (the sum of its partitions' offsets). |
+| `output.readback` (local output) | Zetaris reads the Parquet back from the run's output folder (a filestore table over `file://...`), with the counts equal to what was sent. Turn off with `STREAM_READBACK=no`. |
 | `output.objects`, `output.readback` | With `STREAM_OUTPUT=s3`: Parquet files exist under the run's folder in the store, and Zetaris reads them back from the store with the counts equal to what was sent. They run even when an earlier check failed, to show where the chain broke. |
 | `sink.probe` (INFO) | Whether `OUTPUT_FORMAT KAFKA` is offered. It is refused on 2.4.3.1; the check stays so the day it is switched on shows up. |
 | `cleanup` | The query, the source and the topic are removed. |
