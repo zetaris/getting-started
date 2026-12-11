@@ -148,7 +148,7 @@
       "audience": "user",
       "placeholder": null,
       "description": "Folder, on the Zetaris host, that the streaming query writes Parquet to. Each run adds its own subfolder. It must be writable by Zetaris. With the optional local store mount (install guide, section 2.5), use /home/zetaris/customer-data/shared/local-store/streaming and the files appear in ~/zetaris-local-store/streaming/ on your computer.",
-      "bake": false
+      "bake": true
     },
     {
       "name": "STREAM_WAIT_SECONDS",
