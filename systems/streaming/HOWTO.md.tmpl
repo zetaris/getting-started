@@ -25,10 +25,10 @@ It lists the Kafka APIs the broker offers, with no client library. A line saying
 ## 3. Is Zetaris reachable?
 
 ```bash
-python3 scripts/preflight.py
+python3 scripts/preflight.py --rest-only
 ```
 
-It is read-only. Stop on any failure it reports.
+It is read-only. It checks the API key, lists the data sources and runs `SELECT 1` over REST. Stop on any failure it reports.
 
 ## 4. See the plan
 

@@ -40,7 +40,11 @@ def check_env(args) -> None:
         ("ZETARIS_USERNAME", "spec fetch and JDBC"),
         ("ZETARIS_PASSWORD", "spec fetch and JDBC"),
     ):
-        report(bool(os.environ.get(name)), name, "set" if os.environ.get(name) else f"MISSING ({why})")
+        have = bool(os.environ.get(name))
+        if not have and args.rest_only and name != "ZETARIS_API_KEY":  # REST needs only the key; these are for the spec fetch and JDBC
+            report(None, name, f"not set (not needed over REST; used for {why})")
+        else:
+            report(have, name, "set" if have else f"MISSING ({why})")
     ua = os.environ.get("ZETARIS_USER_AGENT")
     if not ua:
         report(None, "ZETARIS_USER_AGENT", "not set (needed by any script with the YOUR_APP_NAME placeholder, such as the company_dns scripts and SEC EDGAR: set it to 'app_name user@domain.tld')")
@@ -142,6 +146,7 @@ def state(ch) -> None:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("--rest-only", action="store_true", help="REST is all that will be used: ZETARIS_USERNAME and ZETARIS_PASSWORD are informational")
     p.add_argument("--jdbc", action="store_true", help="also check JDBC prerequisites and connection")
     p.add_argument("--jar", help="JDBC driver JAR path (or set ZETARIS_JDBC_JAR)")
     p.add_argument("--s3", action="store_true", help="also check the object store settings (no network)")
