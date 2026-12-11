@@ -104,7 +104,7 @@ class RunReport:
                 "observations": self.observations}
 
 
-def short(e: BaseException, n: int = 200) -> str:
+def short(e: BaseException, n: int = 700) -> str:
     text = re.sub(r"\s+", " ", str(e)).strip()
     return (text[:n] + "...") if len(text) > n else text
 
