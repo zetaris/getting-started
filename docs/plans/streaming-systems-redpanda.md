@@ -110,6 +110,16 @@ We listed the class names and disassembled the streaming classes in the driver c
 
 Conclusion: `sink` is FAIL for Zetaris 2.4.3.1, not merely untested: there is no documented or hidden path that writes to Kafka. The product question is sharper: the `KAFKA` output format exists in the code and is switched off.
 
+### Why a SQL write to Kafka fails (11 December 2026)
+
+Three variants of `CREATE TABLE ... USING kafka ... AS SELECT` were run against Zetaris 2.4.3.1, each with the topic's high watermark checked afterward (always 0, nothing written, no catalog entry left behind). Each failed at a different Spark check, in order:
+
+1. **With `topic` only:** `One of the following options must be specified for Kafka source: subscribe, subscribepattern, assign`. Raised from `KafkaSourceProvider.createRelation` (the reader) via `FindDataSourceTable`. CTAS creates the table, then resolves it as a source.
+2. **With `subscribe` added:** `The user-specified schema doesn't match the actual schema`. User-specified `key STRING, value STRING`; actual (fixed for the Kafka source) `key BINARY, value BINARY, topic STRING, partition INT, offset BIGINT, timestamp TIMESTAMP, timestampType INT`.
+3. **With the SELECT matching that schema exactly (binary key and value plus the five other columns):** `[UNSUPPORTED_INSERT.NOT_ALLOWED] Can't insert into the target`, from `PreWriteCheck`. The target is a `KafkaRelation`, a read-only relation, so Spark refuses the insert before any write.
+
+**Conclusion.** This is Spark's own behavior, not a Zetaris stub: through SQL a Kafka table resolves as a read-only relation, so neither CTAS nor `INSERT INTO` can reach the writer. Spark's Kafka writer is reachable only through the DataFrame writer (`CreatableRelationProvider`), which Zetaris does not expose. Together with `OUTPUT_FORMAT KAFKA` being a stub, `sink` stays FAIL. A sink would need Zetaris to implement the `KAFKA` output format.
+
 ### Order of the brokers
 
 Run the same steps against each broker, one at a time, and keep the results side by side:
