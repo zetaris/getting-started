@@ -385,7 +385,7 @@ class ReportTests(unittest.TestCase):
 class WebsiteRenderTests(unittest.TestCase):
     def test_the_guide_renders_with_no_token_left_and_no_vendor_name(self):
         import render as site
-        out = site.render((HERE.parent / "HOWTO.md.tmpl").read_text(encoding="utf-8"))
+        out = site.render((KIT / "HOWTO.md.tmpl").read_text(encoding="utf-8"))
         self.assertNotIn("{{", out)
         self.assertTrue(out.startswith("# Kafka-compatible broker streaming test"))
 

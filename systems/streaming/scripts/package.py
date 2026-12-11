@@ -46,7 +46,7 @@ KIT, ROOT = lib.KIT, lib.ROOT
 HELPER_SCRIPTS = ["preflight.py", "zetaris_sql.py"]
 SHARED = ["systems/object_stores/scripts/leaks.py"]  # the one helper the kit shares with the object store kit
 DOCS = ["docs/guides/zetaris-lightning-sql-commands.md", "docs/guides/zetaris-lightning-sql-companion.md"]
-MAINTAINER_SCRIPTS = {"package.py", "settings_docs.py", "check_viewer.py"}  # repository only
+MAINTAINER_SCRIPTS = {"package.py", "settings_docs.py", "check_viewer.py", "render.py"}  # repository only (render.py feeds the website)
 ASSETS = {  # website/assets/<from> -> viewer/assets/<to>, copied unmodified
     "fonts/plus-jakarta-sans.ttf": "fonts/plus-jakarta-sans.ttf",
     "fonts/OFL.txt": "fonts/OFL.txt",
