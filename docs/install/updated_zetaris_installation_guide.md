@@ -125,6 +125,52 @@ If bootstrap is still running, wait for it to finish and rerun the verifier. If
 `ui` checks fail immediately after bootstrap finishes, wait a minute and run
 `./verify.sh` again before troubleshooting. Continue with section 3.
 
+### 2.5 Optional: a local store you can open from the host
+
+By default Zetaris keeps what it writes (Parquet from a streaming query, exports, staged files) in the Docker named volume `customer-data`, which lives inside Docker's own disk. You can only look at it with `docker exec`. This section mounts a normal folder in your home directory into the containers instead, so you can open the output in Finder, a terminal or any tool, and so a file you put there can be queried by Zetaris. It is optional and changes nothing else.
+
+The folder is `~/zetaris-local-store` on the host. In the containers it appears at `/home/zetaris/customer-data/shared/local-store`. That location is under the platform's local file system root (`ZETARIS_LOCAL_FILE_SYTEM_ROOT_PATH`, `/home/zetaris/customer-data/shared`), so Zetaris addresses its contents as `file:///home/zetaris/customer-data/shared/local-store/...`.
+
+1. Create the folder, outside any folder that a cloud service syncs (Desktop, Documents and iCloud Drive are poor choices):
+
+```bash
+mkdir -p ~/zetaris-local-store
+```
+
+2. In the platform directory, add the mount to `docker-compose.override.yml`, which `docker compose` loads on its own. If the file already exists, add the one `volumes` line under each service; do not replace the file. The `driver` runs queries and writes the output, and the `api` reads it, so both need the mount.
+
+```yaml
+services:
+  driver:
+    volumes:
+      - ${ZETARIS_LOCAL_STORE:-${HOME}/zetaris-local-store}:/home/zetaris/customer-data/shared/local-store
+  api:
+    volumes:
+      - ${ZETARIS_LOCAL_STORE:-${HOME}/zetaris-local-store}:/home/zetaris/customer-data/shared/local-store
+```
+
+Set `ZETARIS_LOCAL_STORE` in the shell or in `.env` to use another folder. Docker Desktop must be allowed to share that folder (Settings, Resources, File sharing); your home folder is shared by default.
+
+3. Check the merged configuration, then recreate the two containers. Recreating stops the driver and the API for a short while and ends any running streaming query, so do it when nothing is running. The named volumes, including your data, are kept.
+
+```bash
+docker compose config --quiet && docker compose up -d driver api
+```
+
+4. Check both directions. The host-to-container check proves the mount; the container-to-host check proves the Zetaris user (uid 1001) can write to it.
+
+```bash
+touch ~/zetaris-local-store/from-host.txt && docker exec zetaris-driver-1 ls /home/zetaris/customer-data/shared/local-store
+docker exec zetaris-driver-1 sh -c 'echo ok > /home/zetaris/customer-data/shared/local-store/from-container.txt' && cat ~/zetaris-local-store/from-container.txt
+rm -f ~/zetaris-local-store/from-host.txt ~/zetaris-local-store/from-container.txt
+```
+
+Expect `from-host.txt` in the first listing and `ok` from the second. If the container cannot write, the folder's permissions on the host are the cause; check them before changing anything in the platform files.
+
+**What lands there.** A streaming query whose `OUTPUT_OPTIONS` path is `/home/zetaris/customer-data/shared/local-store/streaming/<name>` writes its Parquet files to `~/zetaris-local-store/streaming/<name>/` on the host. A Lightning filestore table can read the same folder, and a file you drop in is visible to Zetaris at once. A stream's checkpoint is not here: it stays in the `customer-data` named volume.
+
+**Limits.** A bind mount on macOS is slower than a named volume for many small files, so use it for output you want to look at, not for the platform's own data. Do not put secrets in the folder: anyone who can read your home folder can read it. Remove the two lines and run `docker compose up -d driver api` to go back; the files stay on your disk.
+
 ## 3. First login and initial verification
 
 1. Open <http://localhost:3000>.

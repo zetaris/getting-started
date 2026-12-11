@@ -1,0 +1,90 @@
+# {{BROKER_NAME}} streaming test: step by step
+
+Prove that Zetaris reads from {{BROKER_NAME}} as a streaming source, with the count checked at every hop. You run each step yourself; nothing changes until Step 6. The package keeps the repository's paths, so run every command from the folder that holds this file.
+
+**What you need:** Python 3.10 or later, Docker (only if you start the broker yourself), a running Zetaris instance with an API key you made in its GUI, an S3-compatible object store with an existing bucket and a key that can read, write and delete in it (Zetaris writes the Parquet output there), and a broker ({{BROKER_NAME}}) that both this computer and Zetaris can reach by IP address (not a `.lan` name; the Zetaris containers cannot resolve those).
+{{COMPOSE_NOTE}}
+## 1. Settings
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r systems/streaming/requirements.txt
+[ -e .env.local ] && echo ".env.local already exists, left alone" || cp systems/streaming/.env.example .env.local
+```
+
+Open `.env.local` and set `ZETARIS_API_KEY`, `KAFKA_BOOTSTRAP` (the broker's `host:port`, by IP) and, for the complete test, `STREAM_OUTPUT=s3` with `S3_ENDPOINT_URL` (by IP, so Zetaris can reach it), `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` and `S3_PREFIX` (your own folder; each run writes to `<prefix>/<run>/`). Without `STREAM_OUTPUT=s3` the Parquet goes to a folder inside the Zetaris driver container instead, and the object store is not tested. Set `ZETARIS_KAFKA_BOOTSTRAP` only if Zetaris reaches the broker at a different address. Never paste the key into a chat or an e-mail.
+
+## 2. Is the broker speaking Kafka?
+
+```bash
+python3 systems/streaming/scripts/probe_kafka.py
+```
+
+It lists the Kafka APIs the broker offers, with no client library. A line saying Produce, Fetch, Metadata or ApiVersions is missing means the broker cannot be tested.
+
+## 3. Is Zetaris reachable?
+
+```bash
+python3 scripts/preflight.py --rest-only
+```
+
+It is read-only. It checks the API key, lists the data sources and runs `SELECT 1` over REST. Stop on any failure it reports.
+
+## 4. See the plan
+
+```bash
+python3 systems/streaming/scripts/report.py --dry-run
+```
+
+It prints every step and the exact Zetaris statements. It changes nothing. The store's key and secret are shown as `<redacted>`; the real statements carry them, and the instance may keep statements in its query history, so use a key you can rotate.
+
+## 5. Check the feed (optional)
+
+```bash
+python3 systems/streaming/scripts/feed.py show
+```
+
+The messages come from a saved snapshot of a public air temperature feed (Singapore NEA, Singapore Open Data Licence v1.0), replayed from a file. No network is needed.
+
+## 6. Run the test
+
+This creates a topic on the broker, a streaming source and query in Zetaris, and Parquet files in your folder in the bucket, then removes all of them (only this run's own folder). It takes two to five minutes.
+
+```bash
+.venv/bin/python systems/streaming/scripts/report.py
+```
+
+Expect `Result: PASS`, the source claim PASS and the sink claim FAIL (Zetaris cannot write to Kafka; the report says so). The first batch reads 50 rows, 50 distinct ids, id sum 1,275; the second reads 75, 75 and 2,850. The two `output.` checks list the Parquet files in the store and read them back through Zetaris with the same counts, and the viewer shows a fourth box for the object store. The report is written to `reports/`.
+
+## 7. See it
+
+```bash
+.venv/bin/python systems/streaming/scripts/serve_viewer.py
+```
+
+Open http://127.0.0.1:8766. The Run tab shows your report with the counts at every hop.
+
+## 8. Watch it live (optional)
+
+Stop the viewer with Ctrl+C, run `report.py --keep` to leave the stream in place, and start the viewer again. The Recipe tab prints the command that sends 25 more messages for your run; run it and watch the Live tab count them. When you are done, run the two cleanup commands on the Recipe tab.
+
+## 9. Send the result
+
+`reports/` holds a JSON and a Markdown report with every key, address, folder and login name replaced by a placeholder. To prepare an issue from it (nothing is posted without `--submit`):
+
+```bash
+python3 systems/streaming/scripts/evidence.py issue reports/<report>.json --connector <name> --edition Platform --dry-run
+```
+
+## If something fails
+
+| You see | Likely cause |
+|---|---|
+| `Unable to bootstrap` or a timeout at Step 2 or 6 | The address in `KAFKA_BOOTSTRAP` is wrong or blocked, or the broker advertises a name this computer cannot resolve. Advertise the IP address. |
+| `stream.register` fails and the probe passed | Zetaris cannot reach the broker. Set `ZETARIS_KAFKA_BOOTSTRAP` to the address Zetaris can use. |
+| `data.batch1` counts fewer rows | Wait longer: raise `STREAM_WAIT_SECONDS`. Then keep the run (`--keep`) and look in the viewer. |
+| `_spark_metadata/0 doesn't exist` | A stream name was reused. Every run uses a new name; do not edit the run id by hand. |
+| `data.batch1` fails but both `output.` checks pass | The files reached the store, but Zetaris cannot read the stream's own table from it. That is a finding: send the report. |
+| `output.readback` fails with local output | Zetaris could not read the Parquet back from the output folder (`STREAM_READBACK=no` turns the check off). Look in the folder first: with the local store mount (install guide, section 2.5) the files are in `~/zetaris-local-store/streaming/<run>/`. If they are there and the count is wrong, the batches had not all been written when the check read them; raise `STREAM_WAIT_SECONDS`. |
+| `output.objects` fails | Zetaris did not write to the store: the key or endpoint in the stream's options was refused, or the endpoint is not reachable from Zetaris. Look in the Zetaris driver log. Try `STREAM_S3_OPTIONS=zetaris` once. |
+| The report is not written (exit code 2) | A value from `.env.local` was still in it after redaction. Nothing was written; tell the maintainer. |

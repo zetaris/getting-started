@@ -14,6 +14,7 @@ is built from. Evidence never holds keys, endpoints, bucket names or hostnames.
 | Folder | What it covers |
 |---|---|
 | [`object_stores/`](object_stores/README.md) | Materializing a USL to an S3-compatible object store, and proving the result from the source API to the Parquet file. Includes a step-by-step test, the scripts, and a packager for handing the test to a partner. |
+| [`streaming/`](streaming/README.md) | Reading a topic on any Kafka-compatible broker as a streaming source, and proving the count at every hop from the feed to the Parquet output. Includes the scripts, a viewer, and (under `evidence/`) the Compose files of the brokers tested. Zetaris cannot write to Kafka on 2.4.3.1; the kit records that. |
 
 Shared helpers stay where they are: `scripts/` (SQL runner, onboarding, preflight)
 and `open_data/` (the sources and the USL the tests use).

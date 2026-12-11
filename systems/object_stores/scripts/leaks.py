@@ -50,7 +50,7 @@ def forbidden_values(env: dict[str, str], schema: dict) -> tuple[list[tuple[str,
     too short to check reliably."""
     defaults = {s["name"]: (s["default"] or "") for s in schema["settings"]}
     secret = {s["name"]: s["secret"] for s in schema["settings"]}
-    skip_names = {s["name"] for s in schema["settings"] if s.get("bake")} | {"PACKAGE_PARTNER", "PACKAGE_DENY_WORDS"}
+    skip_names = {s["name"] for s in schema["settings"] if s.get("bake")} | {"PACKAGE_PARTNER", "PACKAGE_DENY_WORDS", "PACKAGE_COMPOSE"}
     found: list[tuple[str, str]] = []
     short: list[str] = []
 

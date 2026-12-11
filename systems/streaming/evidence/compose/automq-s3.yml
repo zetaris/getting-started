@@ -1,0 +1,48 @@
+# Single-node AutoMQ (an Apache-2.0 Kafka fork that keeps its data on S3), using an S3-compatible store you already run.
+# Verified with the streaming kit on 11 December 2026 (1.7.3, Kafka 3.9.1): 82 Kafka APIs, one partition, with the
+# store being a Garage bucket pair reached by IP, region us-east-1, path-style addressing. Development only: no
+# authentication, plain text.
+#
+# Needs, in .env.local (no keys in this file, and keep .env.local out of git):
+#   ADVERTISE_HOST      this host's LAN IP (Zetaris connects to it, port 9092)
+#   S3_ENDPOINT_HTTP    http://<store IP>:<port>  (the IP, not a .lan name)
+#   S3_ACCESS_KEY, S3_SECRET_KEY    a key that EXISTS ON THIS STORE with read, write and delete on both buckets
+#   S3_REGION           optional, default us-east-1
+#   AUTOMQ_DATA_BUCKET, AUTOMQ_OPS_BUCKET   optional, default automq-data / automq-ops; both must already exist
+#   AUTOMQ_HEAP_OPTS    optional; the default asks for a 4 GB heap
+#
+# Memory: plan for 6 GB or more of Docker memory. In a 2 GiB VM it was killed (OOMKilled, exit 137), both with the default
+# heap and with a 768 MB heap, after about four minutes. It was stable once the VM had 8 GB.
+# A 403 Forbidden from the bucket readiness check means the key is wrong or lacks permission: test the key with
+# `aws --endpoint-url <store> s3 ls s3://<bucket>` first. The Kafka scripts are in /opt/automq/kafka/bin.
+#
+#   docker compose -f automq-s3.yml --env-file .env.local up -d
+services:
+  automq:
+    image: automqinc/automq:${AUTOMQ_VERSION:-1.7.3}
+    container_name: automq-test
+    ports:
+      - "9092:9092"
+    environment:
+      KAFKA_S3_ACCESS_KEY: ${S3_ACCESS_KEY:?set S3_ACCESS_KEY}
+      KAFKA_S3_SECRET_KEY: ${S3_SECRET_KEY:?set S3_SECRET_KEY}
+      KAFKA_HEAP_OPTS: ${AUTOMQ_HEAP_OPTS:--Xms1g -Xmx4g -XX:MetaspaceSize=96m -XX:MaxDirectMemorySize=1G}
+      CLUSTER_ID: 3D4fXN-yS1-vsQ8aJ_q4Mg
+      S3_ENDPOINT_HTTP: ${S3_ENDPOINT_HTTP:?set S3_ENDPOINT_HTTP}
+      S3_REGION: ${S3_REGION:-us-east-1}
+      DATA_BUCKET: ${AUTOMQ_DATA_BUCKET:-automq-data}
+      OPS_BUCKET: ${AUTOMQ_OPS_BUCKET:-automq-ops}
+    command:
+      - bash
+      - -c
+      - >
+        /opt/automq/kafka/bin/kafka-server-start.sh /opt/automq/kafka/config/kraft/server.properties
+        --override cluster.id=$$CLUSTER_ID
+        --override node.id=0
+        --override controller.quorum.voters=0@localhost:9093
+        --override controller.quorum.bootstrap.servers=localhost:9093
+        --override listeners=PLAINTEXT://:9092,CONTROLLER://:9093
+        --override advertised.listeners=PLAINTEXT://${ADVERTISE_HOST:?set ADVERTISE_HOST}:9092
+        --override s3.data.buckets="0@s3://$$DATA_BUCKET?region=$$S3_REGION&endpoint=$$S3_ENDPOINT_HTTP&pathStyle=true"
+        --override s3.ops.buckets="1@s3://$$OPS_BUCKET?region=$$S3_REGION&endpoint=$$S3_ENDPOINT_HTTP&pathStyle=true"
+        --override s3.wal.path="0@s3://$$DATA_BUCKET?region=$$S3_REGION&endpoint=$$S3_ENDPOINT_HTTP&pathStyle=true"

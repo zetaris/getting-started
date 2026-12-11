@@ -17,6 +17,7 @@ Run recipes on your own local or AWS Zetaris instance.
 - [File cookbook](../../open_data/parquet_csv/HOWTO.md): register and query files such as NOAA weather and AWS Public Blockchain. Check the [file catalog](../../open_data/parquet_csv/parquet-csv-data-sources.md) for failures, size and licensing.
 - [Upload a PDF](upload-pdf.md): register your own PDF in File Store, read its text preview and extract text from its bytes.
 - [Object store cookbook](object-store-cookbook.md): write USL tables to an S3-compatible bucket as Parquet and verify them from the source API to the file. It ends with a report you can send to someone else. Verified on Zetaris 2.4.3.1 against one S3-compatible store.
+- [Streaming step by step](../../systems/streaming/HOWTO.md.tmpl): read a topic on a Kafka-compatible broker as a streaming source, write it to Parquet and prove the count at every hop. Verified on Zetaris 2.4.3.1 against three brokers, unencrypted, with local output. Zetaris has no Kafka sink; see [SQL gotchas and limits](zetaris-lightning-sql-companion.md).
 - [USL cookbook](../../open_data/usl/HOWTO.md): build SIC and SIC/EDGAR models. The [model catalog](../../open_data/usl/usl-sources.md) records a foreign-key data-quality failure and open materialisation questions.
 
 Check size, rate limits, licence and setup before adding each source.

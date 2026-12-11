@@ -1,0 +1,27 @@
+# Single-node Redpanda. Verified with the streaming kit on 10-11 December 2026 (v26.3.2): Kafka API, 46 APIs, one partition.
+# Development only: no authentication, plain text. Licence: Redpanda's Community Edition licence (source available, not
+# OSI open source): internal use up to 50 cores, no redistribution or hosting as a service. Read it before you use it.
+#
+#   Put ADVERTISE_HOST=<this host's IP> in a .env.local next to this file (the kit uses the same file; its KAFKA_BOOTSTRAP is <this host's IP>:19092)
+#   docker compose -f redpanda.yml --env-file .env.local up -d
+#
+# Zetaris connects to ADVERTISE_HOST:19092. Use the IP, not a .lan name: the Zetaris containers cannot resolve those.
+# Record the version with: docker exec redpanda-test rpk version
+services:
+  redpanda:
+    image: docker.redpanda.com/redpandadata/redpanda:${REDPANDA_VERSION:-v26.3.2}
+    container_name: redpanda-test
+    command:
+      - redpanda
+      - start
+      - --mode=dev-container
+      - --smp=1
+      - --memory=1G
+      - --kafka-addr=internal://0.0.0.0:9092,external://0.0.0.0:19092
+      - --advertise-kafka-addr=internal://redpanda:9092,external://${ADVERTISE_HOST:?set ADVERTISE_HOST}:19092
+    ports:
+      - "19092:19092"   # Kafka API (what Zetaris and the kit use)
+    volumes:
+      - redpanda-data:/var/lib/redpanda/data
+volumes:
+  redpanda-data:

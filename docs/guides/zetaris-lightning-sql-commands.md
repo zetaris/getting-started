@@ -838,7 +838,7 @@ DROP AUTH weather_oauth
 
 ## 7. Streaming
 
-Streaming sources read JSON messages from a Kafka topic. Aggregation tables run a continuous query over a streaming source and write the result to storage.
+Streaming sources read JSON messages from a Kafka topic. Aggregation tables run a continuous query over a streaming source and write the result to storage. Streaming is **consumer only**: Zetaris reads from Kafka and cannot write to it (see 7.2).
 
 **Prerequisites**
 
@@ -863,9 +863,12 @@ Registers a Kafka topic as a streaming source; the schema comes from INPUT_SAMPL
 **Limitations**
 
 - Only Kafka input sources and JSON messages are supported.
+- The topic must already exist when you register: registration reads it. A source exposes exactly two columns, `timestamp` and `json_body`; the sample's fields are inside `json_body`, so query them as `json_body.<field>` or `json_body.*` (see 7.2).
+- Plain text (`security.protocol "PLAINTEXT"`) is the tested setting. TLS and SASL are untested.
 
 **Remarks**
 
+- Any Kafka-compatible broker works as the source; the repository's [streaming kit](../../systems/streaming/README.md) tested three.
 - The Kafka broker must be reachable from the Lightning platform. A broker addressed as `localhost` on a participant's computer is not reachable.
 - The schema is derived from INPUT_SAMPLE; supply one representative message.
 - Requires an external service: Kafka.
@@ -904,11 +907,17 @@ Starts a streaming query over a source and writes the result to Parquet, ORC, CS
 
 **Limitations**
 
-- Supported output formats are PARQUET, ORC, CSV and JDBC.
+- Supported output formats are PARQUET, ORC, CSV and JDBC. `KAFKA` and `MEMORY` appear in the product's list of formats but are refused (`Unsupported aggregation table type: KAFKA`), so a stream cannot be written back to Kafka.
+- The `SELECT` can only use the source's two columns, `timestamp` and `json_body`. Selecting the sample's fields directly fails with `UNRESOLVED_COLUMN`; use `SELECT timestamp, json_body.* FROM <source>`.
+- A stream's checkpoint is kept after `DROP`, keyed by the source and aggregation names. Re-using a name with a new topic or output folder fails with `_spark_metadata/0 doesn't exist`. Use a new name each time.
+- The query stops without notice when the broker has been unreachable for about two minutes. `SHOW` still lists it and nothing restarts it. Drop the aggregation and register it again; it resumes from the saved offset.
+- Writing the Parquet to an S3-compatible store (`s3a://`) does not work on 2.4.3.1 unless the store is Amazon S3 with credentials in the driver's own configuration: the credentials in `OUTPUT_OPTIONS` do not reach Spark's `_spark_metadata` log, and the endpoint is ignored. The query fails to start with a 403 or `No AWS credentials in the Hadoop configuration`. Use a local path.
+- Reading the result: `SELECT ... FROM <source>.<table>`.
 
 **Remarks**
 
 - Requires an external service: Kafka.
+- Only a local path inside the Zetaris driver container works as the output path; see the `s3a://` limit above.
 
 **Example**
 
@@ -916,9 +925,11 @@ Starts a streaming query over a source and writes the result to Parquet, ORC, CS
 REGISTER STREAMING AGGREGATION pricing_clicks FROM clickstream
 OUTPUT_MODE APPEND
 OUTPUT_FORMAT PARQUET
-OUTPUT_OPTIONS(path "s3a://datathon-bucket/streams/pricing_clicks")
-AS SELECT user_id, page, from_unixtime(ts) AS clicked_at FROM clickstream WHERE page LIKE '/pricing%'
+OUTPUT_OPTIONS(path "/tmp/streams/pricing_clicks")
+AS SELECT timestamp, json_body.* FROM clickstream
 ```
+
+Filter and rename on the read side, for example `SELECT json_body.user_id, from_unixtime(json_body.ts) FROM clickstream.pricing_clicks`.
 
 ### 7.3 SHOW STREAMING DATASOURCE
 

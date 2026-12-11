@@ -1,6 +1,6 @@
 # Recipe: Streaming — Kafka
 
-**Status:** ⏸ Deferred — do not start until verification below is done
+**Status:** ⏸ Deferred. The verification gate below is now run as an experiment; see [streaming-systems-redpanda.md](../streaming-systems-redpanda.md), which supersedes the source list and the "Redpanda is BSL" note here.
 **Priority:** 11 (last, intentionally)
 **Original research:** `docs/plans/archive/quickstart-data-manifest.md` §1
 **Target location:** `kafka/`

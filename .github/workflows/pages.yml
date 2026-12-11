@@ -9,6 +9,7 @@ on:
       - 'open_data/**'
       - 'scripts/HOWTO.md'
       - 'systems/object_stores/**'
+      - 'systems/streaming/**'
       - 'website/**'
       - '.github/workflows/pages.yml'
   workflow_dispatch:

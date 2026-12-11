@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "connector": "nisshi-kafka",
+  "origin": "harness",
+  "system": {
+    "vendor": "Nisshi",
+    "product": "Nisshi",
+    "version": "0.9.0"
+  },
+  "zetaris": {
+    "version": "2.4.3.1",
+    "edition": "Platform",
+    "engine": "Spark"
+  },
+  "tested": "2026-12-11",
+  "channel": "rest",
+  "harness": "streaming kit, git cf8606047a5a",
+  "claims": {
+    "source": "PASS",
+    "sink": "FAIL"
+  },
+  "result": "PASS",
+  "triage": "needs-triage",
+  "issue": "https://github.com/zetaris/getting-started/issues/53",
+  "reports": [
+    "nisshi-20261211-204902"
+  ],
+  "workarounds": [
+    "plain text, no authentication (TLS and SASL were not tested)",
+    "the query is `SELECT timestamp, json_body.* FROM <source>`: a streaming source exposes only the columns timestamp and json_body",
+    "the topic must exist before the source is registered",
+    "the stream and the topic get a unique name per run: Zetaris keeps a stream's checkpoint after DROP, keyed by name",
+    "3 partitions: Zetaris read all of them"
+  ],
+  "summary": "Source: a topic on the broker was registered as a Zetaris streaming source and read by a continuous query to Parquet; 75 messages sent in two batches arrived with the row count, distinct ids and id sum equal at the feed, the topic and Zetaris. Sink: not offered. Registering a query with OUTPUT_FORMAT KAFKA is refused on this Zetaris version."
+}
