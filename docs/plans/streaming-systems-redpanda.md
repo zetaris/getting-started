@@ -130,6 +130,26 @@ Notes:
 
 **Checkpoints survive `DROP` and are keyed by name (finding).** The first Nisshi attempt re-used the stream name `exp_stream` and failed with `_spark_metadata/0 doesn't exist (latestId: 6, compactInterval: 10)`. Zetaris keeps each streaming query's checkpoint under `/home/zetaris/customer-data/streaming/chkptr/<hash>/<source>/<aggregation>`, and `DROP STREAMING AGGREGATION TABLE` and `DROP STREAMING DATASOURCE` leave it behind. The new query resumed at the old batch number (5) with the old broker's offsets, while the new output folder had no earlier metadata. Using a new stream name and output path fixed it. For the kit: every run uses a unique stream name (for example with a run id), or deletes the checkpoint folder as part of cleanup, and cleanup reports the checkpoint folder as something only the Zetaris host can remove. The earlier clean-slate check looked only at the output folder.
 
+### AutoMQ result (11 December 2026), storage on Garage
+
+AutoMQ 1.7.3 (image `automqinc/automq:1.7.3`, digest `sha256:508dd941326dc301bf4ac6e823c21f05a7793d83488a6f041e730ac5cd60055c`, broker reports Kafka 3.9.1), one node, no authentication, plain text, port 9092. Its only storage was a Garage bucket pair (`automq-data`, `automq-ops`) on another host, reached by IP with region `us-east-1` and path-style addressing. Zetaris 2.4.3.1.
+
+| Check | Result |
+|---|---|
+| API probe | OK, 82 APIs (Redpanda 46, Nisshi 37), Produce v0..v11, Fetch v0..v17 |
+| Broker startup against Garage | PASS: its own bucket readiness check passed; objects appeared in both buckets (write-ahead log objects under `automq-data`, log and metrics batches under `automq-ops`) |
+| Register streaming source over REST (`PLAINTEXT`) | PASS |
+| Produce with `kafka-python` 3.0.13 | PASS |
+| Read, 50 messages | PASS: 50 rows, 50 distinct ids, id sum 1275 |
+| Second batch of 25 while the query ran | PASS: 75 rows, 75 distinct ids, id sum 2850 |
+| Write to Kafka (sink) | FAIL, same as the other brokers: not offered (not retested; it is Spark's behavior) |
+
+What the run showed about the setup:
+- **Memory.** AutoMQ's default heap setting (`-Xmx4g` plus 1 GB direct memory) was killed (`OOMKilled`, exit 137) in a 2 GiB Docker VM, and so was a 768 MB heap, after about four minutes, because Java uses memory beyond the heap. It was stable after the Colima VM was raised to 8 GB. Plan for roughly 6 GB or more.
+- **Access denied was the wrong key, not a Garage limit.** The first start stopped with `S3Exception: Forbidden (403)` from the bucket readiness check. Garage's reply was `No such key`: the access key in the broker's settings belonged to a different store, so Garage had never heard of it. The broker needs a key that exists on the store and has read, write and delete on both buckets. A listing with the same key (`aws s3 ls`) is the quick check.
+- **The bundled MinIO variant was not needed** and was not run.
+- **Compose files.** The script path `/opt/automq/kafka/bin` is confirmed. The heap is set with `AUTOMQ_HEAP_OPTS`.
+
 ### Why a SQL write to Kafka fails (11 December 2026)
 
 Three variants of `CREATE TABLE ... USING kafka ... AS SELECT` were run against Zetaris 2.4.3.1, each with the topic's high watermark checked afterward (always 0, nothing written, no catalog entry left behind). Each failed at a different Spark check, in order:
