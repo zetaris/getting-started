@@ -21,7 +21,7 @@
   },
   "result": "PASS",
   "triage": "needs-triage",
-  "issue": null,
+  "issue": "https://github.com/zetaris/getting-started/issues/55",
   "reports": [
     "automq-20261211-211729"
   ],

@@ -21,7 +21,7 @@
   },
   "result": "PASS",
   "triage": "needs-triage",
-  "issue": null,
+  "issue": "https://github.com/zetaris/getting-started/issues/53",
   "reports": [
     "nisshi-20261211-204902"
   ],
