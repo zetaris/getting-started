@@ -20,7 +20,7 @@
     "sink": "FAIL"
   },
   "result": "PASS",
-  "triage": "needs-triage",
+  "triage": "verified",
   "issue": "https://github.com/zetaris/getting-started/issues/54",
   "reports": [
     "redpanda-data-redpanda-20261211-215310"

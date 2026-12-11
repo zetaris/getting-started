@@ -52,6 +52,11 @@ class Direction(unittest.TestCase):
         self.assertTrue(rows[0]["direction"].startswith("Sink (tested"))
         self.assertTrue(rows[0]["direction"].endswith("source not tested"))
 
+    def test_a_tested_and_failed_direction_is_not_called_untested(self):
+        rows, _ = merged(record(claims={"source": "PASS", "sink": "FAIL"}))
+        self.assertTrue(rows[0]["direction"].endswith("sink tested and not supported"))
+        self.assertNotIn("not tested", rows[0]["direction"])
+
     def test_no_record_leaves_the_curated_direction(self):
         rows, _ = merged()
         self.assertEqual(rows[0]["direction"], "Not evidenced")

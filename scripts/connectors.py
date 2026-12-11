@@ -85,9 +85,12 @@ def merge(base, manifest, records, repo_gh=GH):
             if by_claim:
                 word = {"source": "Source", "sink": "Sink"}
                 parts = " and ".join(word[k] for k in ("source", "sink") if k in by_claim)
-                missing = [word[k] for k in ("source", "sink") if k not in by_claim]
+                latest_claims = recs[-1]["claims"]
+                failed = [word[k] for k in ("source", "sink") if k not in by_claim and latest_claims.get(k) == "FAIL"]
+                missing = [word[k] for k in ("source", "sink") if k not in by_claim and word[k] not in failed]
                 r["direction"] = f"{parts} ({tag}, {max(x['tested'] for x in by_claim.values())})" + (
-                    f"; {' and '.join(missing).lower()} not tested" if missing else "")
+                    f"; {' and '.join(missing).lower()} not tested" if missing else "") + (
+                    f"; {' and '.join(failed).lower()} tested and not supported" if failed else "")
             latest = recs[-1]
             sysv = latest["system"].get("version") or "version not recorded"
             r["versions"] = (f"{c.get('versions', '')}; tested on Zetaris {latest['zetaris'].get('version') or 'version not recorded'}, "
