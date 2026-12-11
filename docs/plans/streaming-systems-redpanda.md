@@ -178,8 +178,8 @@ The three brokers behaved the same through one protocol path, which is what a ki
 
 | Path | What it holds |
 |---|---|
-| `settings.json`, `.env.example`, `requirements.txt` | One source of truth for the settings; the example env file and the README table are generated from it. Needs `kafka-python` and `pyarrow` (and `boto3` for an `s3a://` output). |
-| `compose/` | One Docker Compose file per broker so a tester can reproduce the setup: `redpanda.yml`, `nisshi.yml`, `automq.yml` (bundled MinIO), `automq-s3.yml` (an S3 store you already run), `kafka.yml` (Apache Kafka, KRaft, an untested baseline, marked so). The files name no secret; the S3 keys come from `.env.local`. Each file's header says what it needs and what was verified. |
+| `settings.json`, `.env.example`, `requirements.txt` | One source of truth for the settings; the example env file and the README table are generated from it. Needs `kafka-python` only; the rest uses the standard library. |
+| `evidence/compose/` | One Docker Compose file per broker so a tester can reproduce the setup (under `evidence/` because they name products): `redpanda.yml`, `nisshi.yml`, `automq-minio.yml` (bundled MinIO, not run by the kit), `automq-s3.yml` (an S3 store you already run), `kafka.yml` (Apache Kafka, KRaft, an untested baseline, marked so). The files name no secret; the S3 keys come from `.env.local`. Each file's header says what it needs and what was verified. |
 | `scripts/probe_kafka.py` | Asks the broker which Kafka APIs and versions it speaks (raw ApiVersions request), standard library only. |
 | `scripts/feed.py` | Fetches the REST feed once, follows its paging, and saves a snapshot fixture; replays it offline; a synthetic generator as the fallback. Messages are IoT-shaped with a sequence `id`. |
 | `scripts/produce.py` | Replays the fixture to a topic with `kafka-python` and records count, first and last id, and id sum. |
@@ -216,7 +216,7 @@ Zetaris cannot write to Kafka, so the harness puts the data on the topic and Zet
 
 1. **REST to topic (harness).** Fetch a public REST feed once, keep the snapshot, and replay it as IoT-shaped JSON: `id` (sequence), `device_id`, `ts`, `metric`, `value`. A snapshot makes counts reproducible; a live feed drifts and rate-limits. Candidate: the Singapore real-time PM2.5 readings already in `open_data/`. Fallback: a synthetic generator.
 2. **Topic to Zetaris.** Register the streaming source and start the continuous query **before** producing, since the reader may start from the latest offset. Then produce a second batch to show it keeps up.
-3. **Zetaris to object storage.** The query writes Parquet to an `s3a://` path on a store already tested (Garage or RustFS). This reuses the object store results and tests the S3 credentials in `OUTPUT_OPTIONS`, which the local-path run did not.
+3. **Zetaris to Parquet.** The first cut writes to a local path inside the Zetaris driver container, the only output path verified. Writing to an `s3a://` path on a store already tested (Garage or RustFS) would also test the S3 credentials in `OUTPUT_OPTIONS`; it is a follow-up, not built.
 4. **Back out through Zetaris.** Register the Parquet folder as a filestore table (as `read_materialized.py` does) and compare.
 
 At every hop three numbers must match: row count, distinct ids and id sum. Also recorded: broker version and license text with its date, the Kafka API versions the broker accepts, the Kafka client Zetaris uses (3.9.2), and time from produce to first row (INFO).

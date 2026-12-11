@@ -18,6 +18,7 @@ Use this beside the [Zetaris SQL Guide](https://kbase.zetaris.com/knowledge/sql-
 9. [RAG on Zetaris: chunking, embeddings, search and answers](#9-rag-on-zetaris-chunking-embeddings-search-and-answers)
 10. [Open questions](#10-open-questions-to-close-before-validating-this-guide)
 11. [Related documents](#11-related-documents-in-this-repo)
+12. [Streaming from Kafka-compatible brokers](#12-streaming-from-kafka-compatible-brokers)
 
 ---
 
@@ -493,3 +494,42 @@ RAG items from the pilot (section 9) still open:
 | [REST API HOWTO](../../open_data/rest_apis/HOWTO.md), [Parquet/CSV HOWTO](../../open_data/parquet_csv/HOWTO.md) | Source setup and verification steps |
 | [SQL command reference](zetaris-lightning-sql-commands.md) | Command syntax and examples |
 | [Help app](help-app.md) and [`examples/help-app`](../../examples/help-app/README.md) | End-to-end RAG worked example that you run on your own infrastructure; it is not hosted |
+| [Streaming kit](../../systems/streaming/README.md) | Test a Kafka-compatible broker as a streaming source, with counts at every hop and a viewer |
+
+---
+
+## 12. Streaming from Kafka-compatible brokers
+
+**Scope:** Zetaris Lightning 2.4.3.1 (Spark 3.5.3, `kafka-clients` 3.9.2). Verified live in December 2026 against three single-node, plain-text brokers (a Kafka-compatible broker in C++, one in Rust with SQLite storage, and a Kafka fork keeping its data on an S3-compatible store). Each passed the same test with identical counts, so the behavior below belongs to Zetaris, not to a broker. Run it yourself with the [streaming kit](../../systems/streaming/README.md); syntax is in [section 7 of the command reference](zetaris-lightning-sql-commands.md#7-streaming).
+
+### 12.1 What works (reading)
+
+Messages sent to a topic arrive in a Parquet output, with the row count, the distinct ids and the id sum equal to what was sent, at both the first batch and a second batch sent while the query runs. Typical lag was seconds.
+
+### 12.2 What does not exist (writing)
+
+**Zetaris cannot write to Kafka.** Every route was tried, and each stops for a different reason:
+
+| Attempt | Result |
+|---|---|
+| `OUTPUT_FORMAT KAFKA` in `REGISTER STREAMING AGGREGATION` | `Unsupported aggregation table type: KAFKA`. The value is in the product's list of formats, but nothing handles it. |
+| `OUTPUT_FORMAT MEMORY` | Rejected too. |
+| `CREATE TABLE ... USING kafka ... AS SELECT`, with `kafka.topic` | Rejected: the Kafka reader accepts only `subscribe`, `subscribepattern` or `assign`. |
+| The same with `subscribe` and a two-column `key`/`value` schema | Rejected: Zetaris's Kafka table has a fixed schema (`key`, `value` as binary, `topic`, `partition`, `offset`, `timestamp`, `timestampType`) and a string `key` does not match. |
+| The same with the right schema | `[UNSUPPORTED_INSERT.NOT_ALLOWED]`: a Kafka table in Spark SQL is a read-only relation. Spark's Kafka producer exists only through the DataFrame writer, and Zetaris does not expose it. |
+
+After each attempt the topic's high watermark stayed at 0 and no table was left behind. Plan any Kafka output as a separate job outside Zetaris, reading the Parquet output. This is a missing feature, not a configuration problem.
+
+### 12.3 Behaviors to plan for
+
+| Behavior | What to do |
+|---|---|
+| A source exposes only `timestamp` and `json_body`. Selecting the sample's fields directly fails with `UNRESOLVED_COLUMN` (the SQL guide's old example did). | `SELECT timestamp, json_body.* FROM <source>`. |
+| The topic must exist when you register, because registration reads it. | Create the topic first. Register the stream before sending the first message. |
+| A stream's **checkpoint survives `DROP`**, keyed by the source and aggregation names, in the driver's data folder. Re-using the names with a different topic or output folder fails with `_spark_metadata/0 doesn't exist`, or resumes from old offsets. | Use a new name for each run. Removing a checkpoint needs access to the Zetaris host. |
+| After the broker has been unreachable for about two minutes, the query ends with `MicroBatchExecution ... terminated with error`. `SHOW STREAMING AGGREGATION TABLES` still lists it, and nothing restarts it. | Watch the output, not the listing. To recover, `DROP STREAMING AGGREGATION TABLE`, then register it again with the same name: it resumes from the saved offset, with no loss in the test. |
+| The broker address must be reachable from the Zetaris containers, by IP. `.lan` names did not resolve, and `localhost` is the container itself. | Advertise the host's IP from the broker. |
+
+### 12.4 Not tested
+
+TLS and SASL (only `security.protocol "PLAINTEXT"` was run), Avro or any non-JSON format, starting offsets, consumer-group settings, `subscribepattern` and `assign`, `s3a://` as the output path (a local path inside the driver container was used), schema changes mid-stream, and multiple brokers. Report any of these you try.

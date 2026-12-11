@@ -1,0 +1,24 @@
+# Single-node Nisshi (an Apache-2.0 Kafka-compatible broker written in Rust). Verified with the streaming kit on
+# 11 December 2026 (0.9.0): 37 Kafka APIs, three partitions by default. Development only: no authentication,
+# plain text. Storage is a SQLite file in ./data. Its docs name no version tag, so the image tag is `latest`: pin what
+# you get by recording `docker exec nisshi-test /nisshi --version` and the image digest
+# (docker image inspect ghcr.io/nisshi-io/nisshi --format '{{index .RepoDigests 0}}').
+#
+#   docker compose -f nisshi.yml --env-file .env.local up -d       # .env.local holds ADVERTISE_HOST=<this host's IP>
+#   docker exec nisshi-test /nisshi topic create <topic>           # the binary is /nisshi, not on the PATH; the kit creates its own topic
+#
+# Zetaris connects to ADVERTISE_HOST:9092. Use the IP, not a .lan name. It has no HTTP proxy and no transactions.
+services:
+  nisshi:
+    image: ghcr.io/nisshi-io/nisshi:latest
+    container_name: nisshi-test
+    environment:
+      LISTENER_URL: tcp://0.0.0.0:9092
+      ADVERTISED_LISTENER_URL: tcp://${ADVERTISE_HOST:?set ADVERTISE_HOST}:9092
+      STORAGE_ENGINE: sqlite:///data/nisshi.db
+      RUST_BACKTRACE: 1
+      RUST_LOG: info
+    ports:
+      - "9092:9092"
+    volumes:
+      - ./data/:/data/

@@ -1,0 +1,3 @@
+# Only the streaming scripts that talk to a broker need this (produce.py and report.py).
+# The probe, the feed, the statement builders and the viewer server use the standard library.
+kafka-python>=3.0,<4
