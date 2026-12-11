@@ -222,12 +222,23 @@ def build_files(cfg: Config) -> dict[str, bytes]:
     files["HOWTO.md"] = howto.encode()
     files["README.md"] = package_readme(cfg).encode()
     files["systems/streaming/.env.example"] = sd.env_example(sd.load(), cfg.overrides).encode()
+    files["systems/streaming/KIT_COMMIT"] = (kit_commit() + "\n").encode()
     files["MANIFEST.txt"] = manifest_text(cfg, files).encode()
     files["SHA256SUMS"] = "".join(f"{hashlib.sha256(files[n]).hexdigest()}  {n}\n" for n in sorted(files)).encode()
     return files
 
 
 RENDERED = {"README.md", "HOWTO.md", "systems/streaming/.env.example"}
+
+
+def kit_commit() -> str:
+    """The commit this package is built from, with a mark when the kit has uncommitted changes (what harness_version reports)."""
+    try:
+        head = subprocess.run(["git", "rev-parse", "--short=12", "HEAD"], cwd=ROOT, capture_output=True, text=True, timeout=10).stdout.strip()
+        dirty = subprocess.run(["git", "status", "--porcelain", "--", "systems/streaming"], cwd=ROOT, capture_output=True, text=True, timeout=10).stdout.strip()
+        return head + (" (modified)" if dirty else "") if head else "unknown"
+    except (OSError, subprocess.SubprocessError):
+        return "unknown"
 
 
 def git_state() -> str:
