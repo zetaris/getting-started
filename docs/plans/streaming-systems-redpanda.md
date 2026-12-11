@@ -151,6 +151,15 @@ Zetaris cannot write to Kafka, so the harness puts the data on the topic and Zet
 
 At every hop three numbers must match: row count, distinct ids and id sum. Also recorded: broker version and license text with its date, the Kafka API versions the broker accepts, the Kafka client Zetaris uses (3.9.2), and time from produce to first row (INFO).
 
+**Feed decision (11 December 2026): Singapore NEA air temperature** (`https://api-open.data.gov.sg/v2/real-time/api/air-temperature`).
+- Anonymous requests worked. `?date=YYYY-MM-DD` returns a fixed past day, so the test can pin a date and get the same data every time. Without it, the call returns only the latest reading.
+- 18 stations, one reading per station per minute: a full day is about 26,000 messages. A day comes in pages of 25 timestamps with a `paginationToken` (about 58 pages), so the loader follows the token and saves a fixture file once.
+- Licence: Singapore Open Data Licence v1.0, the same as the repo's verified PM2.5 source. No key and no attribution string.
+- The URL differs from the one in the older `04_singapore_pm25_create.sql`; check which the repo uses before reusing it.
+- Message shape: `{"id": <sequence>, "device_id": "S109", "ts": "2026-12-09T10:00:00+08:00", "metric": "air_temperature", "value": 27.4}`. The harness assigns `id`.
+
+Alternatives checked, same day, all answered without a key: TfL BikePoint (795 docking stations, state snapshot that changes only when bikes move, OGL attribution required) is the **second source**, for later. USGS earthquakes (stable event ids, sparse) is a possible unique-id check. UK Environment Agency flood monitoring and US NWS observations are fallbacks. Open-Meteo is non-commercial only; NASA NeoWs and DONKI are not stream-shaped.
+
 **Claims.** `source` PASS or FAIL from the chain. `sink` is FAIL ("not offered") and stays in the report as a permanent INFO probe of `OUTPUT_FORMAT KAFKA`, so the day Zetaris switches it on shows up.
 
 **Producer decision (agreed 10 December 2026): use a real Kafka client.** Redpanda's HTTP Proxy let the experiment skip one, but Nisshi and AutoMQ have no proxy, and a kit has to work for every broker. The kit uses `kafka-python` (3.0.13 on PyPI) in its own `.venv`, as the object store kit does for `boto3` and `pyarrow`. The experiment folder already has it (`produce.py --mode client`).
