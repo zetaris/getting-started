@@ -170,15 +170,45 @@ Run the same steps against each broker, one at a time, and keep the results side
 
 Apache Kafka itself should be added as the baseline once the three above have run, because it defines what "compatible" means.
 
-## If it works: `systems/streaming/`
+## Build: `systems/streaming/` (approved 11 December 2026)
 
-Built like the object store kit, and no larger than it needs to be:
+The three brokers behaved the same through one protocol path, which is what a kit needs. It is built like `systems/object_stores/`, and no larger than that kit needs to be.
 
-- **Same shape.** `settings.json` as the single source of truth, a probe, a producer, a register-and-verify step, a conformance report, and the same `evidence.py record` and `issue` route into `connectors/` and the HubSpot CSV. The kit names no vendor; the `evidence/` folder is the one place a system is named.
-- **Claims.** `source` PASS or FAIL from a counted run. `sink` is UNTESTED until Zetaris has a producer.
-- **Checks.** Broker reachable from Zetaris; API versions recorded; registration; count and checksum match; late messages arrive; cleanup removes the stream and the topic.
-- **Onboarding facts.** System, version, license text and date, deployment, Kafka API versions, security protocol, Zetaris version and channel.
-- **Not in the first cut.** TLS and SASL variants, Avro, schema registries, managed services, and a partner package. Add them only when a real run needs them.
+**Layout**
+
+| Path | What it holds |
+|---|---|
+| `settings.json`, `.env.example`, `requirements.txt` | One source of truth for the settings; the example env file and the README table are generated from it. Needs `kafka-python` and `pyarrow` (and `boto3` for an `s3a://` output). |
+| `compose/` | One Docker Compose file per broker so a tester can reproduce the setup: `redpanda.yml`, `nisshi.yml`, `automq.yml` (bundled MinIO), `automq-s3.yml` (an S3 store you already run), `kafka.yml` (Apache Kafka, KRaft, an untested baseline, marked so). The files name no secret; the S3 keys come from `.env.local`. Each file's header says what it needs and what was verified. |
+| `scripts/probe_kafka.py` | Asks the broker which Kafka APIs and versions it speaks (raw ApiVersions request), standard library only. |
+| `scripts/feed.py` | Fetches the REST feed once, follows its paging, and saves a snapshot fixture; replays it offline; a synthetic generator as the fallback. Messages are IoT-shaped with a sequence `id`. |
+| `scripts/produce.py` | Replays the fixture to a topic with `kafka-python` and records count, first and last id, and id sum. |
+| `scripts/stream.py` | Prints or runs the Zetaris `REGISTER STREAMING ...` statements, with a unique stream name per run (checkpoints outlive `DROP`), and the matching teardown including the checkpoint folder. Dry run by default. |
+| `scripts/report.py` | Runs the chain and writes a PASS, FAIL, SKIP or INFO report (JSON and Markdown), with a `claims` block. |
+| `scripts/evidence.py` | `record` and `issue`, the same route as the object store kit into `connectors/` and the HubSpot CSV. |
+| `scripts/serve_viewer.py`, `viewer/index.html.tmpl` | A small local web server and page that shows a tester that their run worked (see below). |
+| `scripts/check_viewer.py`, `tests/` | Offline checks: no broker, no Zetaris, no network. |
+
+Shared helpers (`leaks.py`, `quiet.py`, `render.py`) are imported from `systems/object_stores/scripts/` and not copied. Partner packaging is left out of the first cut.
+
+**Claims.** `source` PASS or FAIL from the counted chain. `sink` is FAIL ("not offered"), with a permanent INFO probe of `OUTPUT_FORMAT KAFKA` so the day Zetaris switches it on shows up in a report.
+
+**Checks.** Broker reachable (from the host and from the Zetaris driver); API versions recorded; Zetaris registration; the first batch arrives with count, distinct ids and id sum equal; a second batch arrives while the query runs; the Parquet output is read back through Zetaris; the sink probe (INFO); cleanup removes the query, the source, the checkpoint, the topic and the output.
+
+**The viewer.** The object store viewer shows a USL, the proof and a live SQL tab. The streaming one has the same security model (127.0.0.1 only, keys stay on the server, read-only SQL, a custom request header, a Content-Security-Policy that loads nothing from another site) and three tabs:
+1. **Run**: the chain as boxes (feed, topic, Zetaris stream, Parquet, read-back) with the row count, distinct ids and id sum at each hop, a green check or a red cross, and the claims (source PASS, sink not offered). It reads the newest report from `reports/`, so a tester sees their own run without a file picker.
+2. **Live**: read-only SQL against the stream's output table, with a button that counts rows, so the tester can watch the count grow while they produce more messages.
+3. **Recipe**: the commands for this run, with the broker named only by the settings.
+
+**SQL guide changes (to be made with the build).**
+- `docs/guides/zetaris-lightning-sql-commands.md` section 7: correct the example (the source exposes only `timestamp` and `json_body`; the query shape is `SELECT timestamp, json_body.* FROM <source>`); say that the output formats are PARQUET, ORC, CSV and JDBC, and that `KAFKA` and `MEMORY` are in the product's enum but rejected; note the consumer-only limit.
+- `docs/guides/zetaris-lightning-sql-companion.md`: a new section, 12, "Streaming from Kafka-compatible brokers", holding only what was verified: the query shape; `kafka.topic` becomes Spark's `subscribe`; PLAINTEXT worked, SASL not tried; the topic must exist at registration; register before producing; the query dies after about two minutes without the broker and `SHOW` does not say so; manual recovery resumes with no loss; checkpoints survive `DROP` and are keyed by name, so use a unique name; the four ways a write to Kafka fails and why; brokers tested and their API counts. Its table of contents entry and "Related documents" row are added.
+
+**Issue for engineering.** A Jira-ready write-up (the Kafka sink, the silent query death, the checkpoint behavior, the documentation bug, and the option questions) is kept outside the repository in `tmp/`, not committed.
+
+**Feed.** Singapore NEA air temperature (chosen above); TfL BikePoint is the second source later.
+
+**Not in the first cut:** TLS and SASL variants, Avro, schema registries, managed services, transactions, partner packaging, and Zetaris pipelines as a destination. Add them only when a real run needs them.
 
 ### The test chain (design, 10 December 2026)
 
