@@ -35,9 +35,48 @@ def register_sql(names: lib.Names, bootstrap: str, sample: dict) -> str:
             f"INPUT_SAMPLE\n{json.dumps(sample, separators=(',', ':'))}")
 
 
-def aggregate_sql(names: lib.Names) -> str:
+NAMES_HADOOP_STYLE = ("fs.s3a.access.key", "fs.s3a.secret.key", "fs.s3a.endpoint", "fs.s3a.path.style.access")
+NAMES_ZETARIS_STYLE = ("awsAccessKeyId", "awsSecretAccessKey", "s3Endpoint", "useS3PathStyleAccess")
+HIDDEN = "<redacted>"
+
+
+def s3_options(s3: lib.S3Cfg, style: str = "hadoop", mask: bool = False) -> str:
+    """The store's credentials as OUTPUT_OPTIONS / OPTIONS text. `mask` hides the key and the secret, for anything shown."""
+    keys = NAMES_HADOOP_STYLE if style == "hadoop" else NAMES_ZETARIS_STYLE
+    vals = (HIDDEN if mask else s3.access_key, HIDDEN if mask else s3.secret_key, s3.endpoint, s3.path_style)
+    return ", ".join(f'{k} "{v}"' for k, v in zip(keys, vals))
+
+
+def aggregate_sql(names: lib.Names, s3: lib.S3Cfg | None = None, style: str = "hadoop", mask: bool = False) -> str:
+    options = f'path "{names.out_path}"' + (", " + s3_options(s3, style, mask) if s3 else "")
     return (f"REGISTER STREAMING AGGREGATION {names.aggregation} FROM {names.source}\nOUTPUT_MODE APPEND\nOUTPUT_FORMAT PARQUET\n"
-            f"OUTPUT_OPTIONS(path \"{names.out_path}\")\nAS SELECT timestamp, json_body.* FROM {names.source}")
+            f"OUTPUT_OPTIONS({options})\nAS SELECT timestamp, json_body.* FROM {names.source}")
+
+
+READBACK_TABLE = "out"
+
+
+def readback_db(names: lib.Names) -> str:
+    return "ZSTREAM_" + names.run_id.upper()
+
+
+def readback_register_sql(names: lib.Names, s3: lib.S3Cfg, mask: bool = False) -> str:
+    """Register the run's S3 folder as a Lightning filestore table, so Zetaris reads the Parquet back from the store itself.
+    The credentials use Zetaris's own option names, the ones the object store kit's read-back uses."""
+    return (f'CREATE LIGHTNING FILESTORE TABLE {READBACK_TABLE} FROM {readback_db(names)} FORMAT PARQUET OPTIONS '
+            f'(PATH "{names.out_path}", {s3_options(s3, "zetaris", mask)}, inferSchema "true")')
+
+
+def readback_create_db_sql(names: lib.Names) -> str:
+    return f'CREATE LIGHTNING DATABASE {readback_db(names)} DESCRIBE BY "Streaming test read-back, safe to drop"'
+
+
+def readback_count_sql(names: lib.Names) -> str:
+    return (f"SELECT COUNT(*) AS n, COUNT(DISTINCT id) AS distinct_ids, SUM(id) AS id_sum FROM {readback_db(names)}.{READBACK_TABLE}")
+
+
+def readback_drop_sql(names: lib.Names) -> list[str]:
+    return [f"DROP LIGHTNING DATABASE TABLE {readback_db(names)}.{READBACK_TABLE}", f"DROP LIGHTNING DATABASE {readback_db(names)}"]
 
 
 def count_sql(names: lib.Names) -> str:
@@ -72,17 +111,22 @@ def parse_count(rows: list) -> dict:
     return {"rows": num(r[0]), "distinct": num(r[1]), "id_sum": num(r[2])}
 
 
-def statements(cmd: str, names: lib.Names, st: lib.Settings) -> list[str]:
+def statements(cmd: str, names: lib.Names, st: lib.Settings, mask: bool = False) -> list[str]:
+    """The statements for a command. `mask` hides the store's key and secret, for anything printed."""
     sample = feed.messages(feed.readings_for(st.feed), 1, 1)[0]
+    if cmd in ("readback", "readback-drop") and not st.s3:
+        raise ValueError("readback needs STREAM_OUTPUT=s3")
     return {"register": lambda: [register_sql(names, st.zetaris_bootstrap, sample)],
-            "aggregate": lambda: [aggregate_sql(names)], "count": lambda: [count_sql(names)],
+            "aggregate": lambda: [aggregate_sql(names, st.s3, st.s3_style, mask)], "count": lambda: [count_sql(names)],
             "show": lambda: show_sql(names), "drop": lambda: drop_sql(names),
-            "sink-probe": lambda: [sink_probe_sql(names, st.zetaris_bootstrap)]}[cmd]()
+            "sink-probe": lambda: [sink_probe_sql(names, st.zetaris_bootstrap)],
+            "readback": lambda: [readback_create_db_sql(names), readback_register_sql(names, st.s3, mask), readback_count_sql(names)],
+            "readback-drop": lambda: readback_drop_sql(names)}[cmd]()
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("command", choices=["register", "aggregate", "count", "show", "drop", "sink-probe"])
+    ap.add_argument("command", choices=["register", "aggregate", "count", "show", "drop", "sink-probe", "readback", "readback-drop"])
     ap.add_argument("--run-id", required=True, help="3 to 20 lower-case letters and digits; names the topic, the stream and the folder")
     ap.add_argument("--run", action="store_true", help="send the statements (default: print them)")
     ap.add_argument("--env-file", help="settings file (default: .env.local)")
@@ -93,11 +137,12 @@ def main() -> int:
         st = lib.load_settings()
         names = lib.make_names(st.topic_prefix, st.out_dir, a.run_id)
         stmts = statements(a.command, names, st)
+        shown = statements(a.command, names, st, mask=True)
     except (lib.SettingsError, OSError, ValueError) as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 2
-    for i, s in enumerate(stmts, 1):
-        print(f"-- statement {i}/{len(stmts)}\n{s}\n")
+    for i, s in enumerate(shown, 1):
+        print(f"-- statement {i}/{len(shown)}\n{s}\n")
     if not a.run:
         print("Dry run: nothing sent. Add --run to send.")
         return 0

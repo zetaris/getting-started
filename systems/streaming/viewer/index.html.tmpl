@@ -55,7 +55,7 @@ h2 { font-size: clamp(1.4rem, 3.2vw, 1.9rem); line-height: 1.15; font-weight: 70
 .box dt { color: var(--text-3); } .box dd { margin: 0; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
 .box.ok { border-top-color: var(--good); } .box.bad { border-top-color: var(--bad); }
 .tick { font-weight: 800; } .tick.ok { color: var(--good); } .tick.bad { color: var(--bad); }
-@media (max-width: 760px) { .flow { grid-template-columns: 1fr; } .arrow { transform: rotate(90deg); justify-self: center; } }
+@media (max-width: 760px) { .flow { grid-template-columns: 1fr !important; } .arrow { transform: rotate(90deg); justify-self: center; } }
 table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
 th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
 th { color: var(--text-3); font-weight: 600; font-size: 13px; }
@@ -182,7 +182,7 @@ function renderReport(doc) {
     `Sink (Zetaris writes to it): ${doc.claims.sink === "FAIL" ? "not offered" : doc.claims.sink}`));
 
   const hop = (id) => (doc.hops || []).find((x) => x.hop === id);
-  const feed = hop("feed"), topic = hop("topic"), zet = hop("zetaris");
+  const feed = hop("feed"), topic = hop("topic"), zet = hop("zetaris"), store = hop("store");
   const flow = $("flow"); flow.replaceChildren();
   const box = (title, sub, d, ref) => {
     const full = d && ref && same(d.rows, ref.rows) && (d.distinct == null || same(d.distinct, ref.distinct)) && (d.id_sum == null || same(d.id_sum, ref.id_sum));
@@ -192,10 +192,12 @@ function renderReport(doc) {
     if (ref !== d) el.append(h("div", { class: "tick " + (full ? "ok" : "bad") }, full ? "✓ Matches what was sent" : "✗ Differs from what was sent"));
     return el;
   };
-  flow.append(box("1. The feed", "A saved REST snapshot, replayed", feed, feed), h("div", { class: "arrow", "aria-hidden": "true" }, "→"),
-    box("2. The topic", doc.broker.name, topic, feed), h("div", { class: "arrow", "aria-hidden": "true" }, "→"),
-    box("3. Zetaris", "Continuous query to Parquet, read back", zet, feed));
-  $("flow-section").hidden = !(feed || topic || zet);
+  const boxes = [box("1. The feed", "A saved REST snapshot, replayed", feed, feed), box("2. The topic", doc.broker.name, topic, feed),
+    box("3. Zetaris", "Continuous query, read back", zet, feed)];
+  if (doc.output === "s3") boxes.push(box("4. The object store", "Parquet files, read back through Zetaris", store, feed));
+  boxes.forEach((b, i) => { if (i) flow.append(h("div", { class: "arrow", "aria-hidden": "true" }, "→")); flow.append(b); });
+  flow.style.gridTemplateColumns = boxes.map(() => "1fr").join(" auto ");
+  $("flow-section").hidden = !(feed || topic || zet || store);
 
   const body = $("batches"); body.replaceChildren();
   for (const id of ["data.batch1", "data.batch2"]) {

@@ -7,8 +7,9 @@ The brokers that were tested, with their versions and Compose files, are under [
 <!--repo-only-end-->
 
 **What it proves.** A REST feed (a saved snapshot, replayed from a file) is sent to a topic. Zetaris registers the topic as a
-streaming source, a continuous query writes it to Parquet, and the count, the distinct ids and the sum of the ids are compared
-at every hop. A second batch is sent while the query runs. **What it does not prove:** that Zetaris can write to Kafka. It cannot
+streaming source, a continuous query writes it to Parquet in an S3-compatible object store (`STREAM_OUTPUT=s3`, the complete
+test; or a local folder), and the count, the distinct ids and the sum of the ids are compared at every hop: the feed, the topic,
+Zetaris, and the Parquet files read back from the store. A second batch is sent while the query runs. **What it does not prove:** that Zetaris can write to Kafka. It cannot
 on 2.4.3.1 (see "What was found"), and the report records that as `sink`, not offered.
 
 ## Settings
@@ -30,6 +31,15 @@ Set these in `.env.local` (gitignored). The scripts never print the key. The tab
 | `STREAM_BATCH_2` | no | no | `25` | Messages in the second batch, sent while the query is running. |
 | `STREAM_OUT_DIR` | no | no | `/tmp/zetaris_stream_out` | Folder, on the Zetaris host, that the streaming query writes Parquet to. Each run adds its own subfolder. It must be writable by Zetaris. |
 | `STREAM_WAIT_SECONDS` | no | no | `120` | How long to wait for each batch to reach the output before the check fails. |
+| `STREAM_OUTPUT` | no | no | `local` | Where Zetaris writes the Parquet output: local (a folder inside the Zetaris driver container, STREAM_OUT_DIR) or s3 (the object store below, the complete test). |
+| `STREAM_S3_OPTIONS` | no | no | `hadoop` | How the store's credentials are named in the stream's OUTPUT_OPTIONS: hadoop (fs.s3a.*) or zetaris (awsAccessKeyId and so on). Only used when STREAM_OUTPUT is s3. |
+| `S3_ENDPOINT_URL` | no | no |  | The store's endpoint URL, with http:// or https:// and no bucket. Zetaris must reach it by this address, so use an IP address. |
+| `S3_BUCKET` | no | no |  | An existing bucket. Required when STREAM_OUTPUT is s3. |
+| `S3_ACCESS_KEY` | no | yes |  | Access key id with read, write and delete on the bucket. Required when STREAM_OUTPUT is s3. |
+| `S3_SECRET_KEY` | no | yes |  | The key's secret. The statements that register the stream and read it back carry it, and the instance may keep them in query history, so use a key you can rotate. |
+| `S3_PREFIX` | no | no |  | Your own folder in the bucket; every run writes under <prefix>/<run>/. Blank means stream-test- plus your login name. Letters, digits, - _ . and / only; it is lower-cased. |
+| `S3_REGION` | no | no | `us-east-1` | Region name sent to the store. Most non-AWS stores ignore it. |
+| `S3_ADDRESSING` | no | no | `path` | path or virtual. Also sets path-style access for Zetaris. |
 | `KAFKA_BROKER_VENDOR` | no | no |  | Vendor of the broker, shown in the viewer, the report and the evidence record. Blank leaves it out. |
 | `KAFKA_BROKER_PRODUCT` | no | no |  | Product name of the broker, shown in the viewer, the report and the evidence record. Blank shows a generic name. |
 | `KAFKA_BROKER_VERSION` | no | no |  | Version of the broker you tested, recorded in the report and the evidence record so a result can be tied to a release. Blank records it as not stated. |
@@ -49,6 +59,7 @@ After editing `settings.json`, run `python3 systems/streaming/scripts/settings_d
 | `feed.py` | `show` prints the messages; `fetch` refreshes the saved snapshot from the public REST feed (two calls). | `fetch` writes the snapshot file |
 | `produce.py` | Creates the run's topic and sends messages with a real Kafka client; `--delete-topic` removes it. `--dry-run` sends nothing. | Broker topic and messages |
 | `stream.py` | Prints or sends the Zetaris `REGISTER STREAMING ...` statements, counts the output, and tears it down. Dry run unless `--run`. | Zetaris stream, with `--run` |
+| `s3out.py` | Lists, and deletes, one run's own folder in the object store (`STREAM_OUTPUT=s3`). | Deletes the run's files |
 | `report.py` | Runs the whole chain and writes a PASS, FAIL, SKIP or INFO report (JSON and Markdown). `--dry-run` prints the plan; `--keep` leaves the stream for the viewer. | Broker topic, Zetaris stream (both removed at the end unless `--keep`) |
 | `evidence.py` | Turns a report into an evidence record and a connector-evidence issue (`record`, `issue`). Dry run unless `--submit`. | The record file |
 | `serve_viewer.py` | A small local web server and page that show a tester that their run worked. | No (read-only SQL) |
@@ -81,6 +92,7 @@ Each check is **PASS**, **FAIL**, **SKIP** (not run, with the reason) or **INFO*
 | `stream.aggregate` | Zetaris starts the continuous query. |
 | `data.batch1`, `data.batch2` | After each batch, the row count, the distinct ids and the id sum at Zetaris equal what was sent. The second batch is sent while the query runs. |
 | `broker.offsets` | The topic holds exactly what was sent (the sum of its partitions' offsets). |
+| `output.objects`, `output.readback` | With `STREAM_OUTPUT=s3`: Parquet files exist under the run's folder in the store, and Zetaris reads them back from the store with the counts equal to what was sent. They run even when an earlier check failed, to show where the chain broke. |
 | `sink.probe` (INFO) | Whether `OUTPUT_FORMAT KAFKA` is offered. It is refused on 2.4.3.1; the check stays so the day it is switched on shows up. |
 | `cleanup` | The query, the source and the topic are removed. |
 
@@ -109,6 +121,7 @@ The server listens on 127.0.0.1 only, keeps the API key on the server, accepts o
 - **The topic must exist when the source is registered.** Registration reads recent messages to infer the schema.
 - **Zetaris keeps a stream's checkpoint after `DROP`, keyed by name.** Re-using a name against a new topic or folder fails with `_spark_metadata/0 doesn't exist` or silently starts from the wrong offsets, so every run uses a unique name.
 - **A query dies after about two minutes without the broker, and nothing restarts it.** `SHOW STREAMING AGGREGATION TABLES` keeps listing it. Dropping the aggregation and registering it again resumes from the saved offset with nothing lost.
+- **S3 output:** the store's credentials travel in the statements (`fs.s3a.*` in the stream's `OUTPUT_OPTIONS` by default; `STREAM_S3_OPTIONS=zetaris` uses Zetaris's own names) and may be kept in query history, so use a key you can rotate. Whether Zetaris can read the stream's own table from the store is one of the things this run shows.
 - **Zetaris cannot write to Kafka.** `OUTPUT_FORMAT KAFKA` is in its code but refused (`Unsupported aggregation table type: KAFKA`); `CREATE TABLE ... USING kafka AS SELECT` and `INSERT` fail in Spark because a SQL Kafka table is a read-only relation. Plain text (`security.protocol "PLAINTEXT"`) was tested; TLS and SASL were not.
 
 The longer write-up, with the exact errors, is in the [SQL companion](../../docs/guides/zetaris-lightning-sql-companion.md#12-streaming-from-kafka-compatible-brokers).

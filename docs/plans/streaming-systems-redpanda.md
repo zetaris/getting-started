@@ -216,7 +216,7 @@ Zetaris cannot write to Kafka, so the harness puts the data on the topic and Zet
 
 1. **REST to topic (harness).** Fetch a public REST feed once, keep the snapshot, and replay it as IoT-shaped JSON: `id` (sequence), `device_id`, `ts`, `metric`, `value`. A snapshot makes counts reproducible; a live feed drifts and rate-limits. Candidate: the Singapore real-time PM2.5 readings already in `open_data/`. Fallback: a synthetic generator.
 2. **Topic to Zetaris.** Register the streaming source and start the continuous query **before** producing, since the reader may start from the latest offset. Then produce a second batch to show it keeps up.
-3. **Zetaris to Parquet.** The first cut writes to a local path inside the Zetaris driver container, the only output path verified. Writing to an `s3a://` path on a store already tested (Garage or RustFS) would also test the S3 credentials in `OUTPUT_OPTIONS`; it is a follow-up, not built.
+3. **Zetaris to an object store.** `STREAM_OUTPUT=s3` writes the Parquet to an `s3a://` path on an S3-compatible store (Garage, bucket `zetaris-test`, in the live runs), with the store's credentials in the stream's `OUTPUT_OPTIONS` (`fs.s3a.*`, or Zetaris's own names with `STREAM_S3_OPTIONS=zetaris`). The report lists the files in the store and reads them back through Zetaris (a filestore table), and cleanup deletes only this run's folder. A local folder inside the driver container (`STREAM_OUTPUT=local`, the default) was the only output path verified before; **the S3 path is untested until the first live run**, and the credentials in the statement may be kept in query history.
 4. **Back out through Zetaris.** Register the Parquet folder as a filestore table (as `read_materialized.py` does) and compare.
 
 At every hop three numbers must match: row count, distinct ids and id sum. Also recorded: broker version and license text with its date, the Kafka API versions the broker accepts, the Kafka client Zetaris uses (3.9.2), and time from produce to first row (INFO).
@@ -246,7 +246,7 @@ The work ends in this order, each step on the user's go-ahead:
 
 1. Commit and push `systems/streaming-redpanda`, and open the PR.
 2. Add base connector rows for the three tested brokers (Redpanda, Nisshi, AutoMQ), so evidence can name them.
-3. Run each broker through the packaged kit (the Nisshi settings are prepared in the repository's `tmp/streaming/`) and create **three issues, one per broker**: Redpanda, Nisshi and AutoMQ. Each issue covers the **complete unencrypted path** for that broker: the packaged kit's live run, the report and claims (source PASS, sink not offered), the viewer check, and the Compose file reproducing the setup. An issue is filed with `evidence.py issue ... --submit` only after that broker passes a live run of the packaged kit; the earlier hand-run experiments used the same checks but other scripts and do not replace it. A tester closes the issue when the unencrypted path is verified.
+3. Run each broker through the packaged kit (the Nisshi settings are prepared in the repository's `tmp/streaming/`) and create **three issues, one per broker**: Redpanda, Nisshi and AutoMQ. Each issue covers the **complete unencrypted path** for that broker: the packaged kit's live run with the Parquet written to, and read back from, the object store; the report and claims (source PASS, sink not offered); the viewer check; and the Compose file reproducing the setup. An issue is filed with `evidence.py issue ... --submit` only after that broker passes a live run of the packaged kit; the earlier hand-run experiments used the same checks but other scripts and do not replace it. A tester closes the issue when the unencrypted path is verified.
 
 ## The encrypted path (later, decided 11 December 2026)
 
@@ -261,7 +261,7 @@ Until the encrypted path passes, any statement of support for a broker or store 
 
 ## Still untested after the three issues
 
-Avro, `s3a://` Parquet output on a plain-text store, and the Apache Kafka baseline (`kafka.yml`). They are listed in section 12.4 of the SQL companion, with TLS and SASL.
+Avro and the Apache Kafka baseline (`kafka.yml`). They are listed in section 12.4 of the SQL companion, with TLS and SASL.
 
 ## What this does not decide
 

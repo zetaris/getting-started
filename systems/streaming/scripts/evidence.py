@@ -68,7 +68,8 @@ def summary(doc: dict) -> str:
         d = by["data.batch2"]["data"].get("got") or by["data.batch1"]["data"].get("got") or {}
         parts.append(f"Source: a topic on the broker was registered as a Zetaris streaming source and read by a continuous query to Parquet; "
                      f"{d.get('rows', 0)} messages sent in two batches arrived with the row count, distinct ids and id sum equal at the feed, "
-                     f"the topic and Zetaris.")
+                     f"the topic and Zetaris" + (", and the Parquet files Zetaris wrote to an S3-compatible object store were listed and read back through Zetaris with the same counts."
+                                                 if doc.get("output") == "s3" else "."))
     if doc["claims"]["sink"] == "FAIL":
         parts.append("Sink: not offered. Registering a query with OUTPUT_FORMAT KAFKA is refused on this Zetaris version.")
     return " ".join(parts) or "No claim is supported by this report."

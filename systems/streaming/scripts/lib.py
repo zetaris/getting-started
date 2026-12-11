@@ -56,6 +56,26 @@ def _int(name: str, low: int, high: int) -> int:
 
 
 @dataclass(frozen=True)
+class S3Cfg:
+    """The object store the Parquet output goes to. The keys are never printed or put in a report."""
+    endpoint: str
+    bucket: str
+    access_key: str
+    secret_key: str
+    prefix: str  # no leading or trailing slash
+    region: str
+    addressing: str  # path or virtual
+
+    @property
+    def path_style(self) -> str:
+        return "true" if self.addressing == "path" else "false"
+
+    @property
+    def base(self) -> str:
+        return f"s3a://{self.bucket}/{self.prefix}"
+
+
+@dataclass(frozen=True)
 class Settings:
     bootstrap: str
     zetaris_bootstrap: str
@@ -69,6 +89,9 @@ class Settings:
     vendor: str
     product: str
     version: str
+    output: str = "local"
+    s3: S3Cfg | None = None
+    s3_style: str = "hadoop"
 
     @property
     def broker_name(self) -> str:
@@ -89,15 +112,55 @@ def load_settings() -> Settings:
     prefix = _setting("KAFKA_TOPIC")
     if not TOPIC_RE.match(prefix):
         raise SettingsError("KAFKA_TOPIC may hold only letters, digits and underscores (up to 60)")
-    out_dir = _setting("STREAM_OUT_DIR").rstrip("/")
-    if not PATH_RE.match(out_dir) or ".." in out_dir:
+    output = _setting("STREAM_OUTPUT")
+    if output not in ("local", "s3"):
+        raise SettingsError("STREAM_OUTPUT must be local or s3")
+    style = _setting("STREAM_S3_OPTIONS")
+    if style not in ("hadoop", "zetaris"):
+        raise SettingsError("STREAM_S3_OPTIONS must be hadoop or zetaris")
+    s3 = load_s3() if output == "s3" else None
+    out_dir = s3.base if s3 else _setting("STREAM_OUT_DIR").rstrip("/")
+    if not s3 and (not PATH_RE.match(out_dir) or ".." in out_dir):
         raise SettingsError("STREAM_OUT_DIR must be an absolute path of letters, digits and _ . / -")
     feed = _setting("STREAM_FEED")
     if feed not in ("singapore-air-temperature", "synthetic"):
         raise SettingsError("STREAM_FEED must be singapore-air-temperature or synthetic")
     return Settings(bootstrap, zb, prefix, _int("KAFKA_PARTITIONS", 1, 12), feed, _int("STREAM_BATCH_1", 1, 5000),
                     _int("STREAM_BATCH_2", 0, 5000), out_dir, _int("STREAM_WAIT_SECONDS", 10, 1800),
-                    _setting("KAFKA_BROKER_VENDOR"), _setting("KAFKA_BROKER_PRODUCT"), _setting("KAFKA_BROKER_VERSION"))
+                    _setting("KAFKA_BROKER_VENDOR"), _setting("KAFKA_BROKER_PRODUCT"), _setting("KAFKA_BROKER_VERSION"),
+                    output, s3, style)
+
+
+def base_prefix() -> str:
+    """Your own folder in the bucket: S3_PREFIX, else stream-test- plus the login name; lower-cased, safe characters only."""
+    raw = _setting("S3_PREFIX")
+    if not raw:
+        try:
+            import getpass
+            raw = "stream-test-" + getpass.getuser()
+        except Exception:  # noqa: BLE001
+            raw = "stream-test-user"
+    p = re.sub(r"/{2,}", "/", re.sub(r"[^a-z0-9._/-]+", "-", raw.lower())).strip("/")
+    if not p or any(part in ("", ".", "..") for part in p.split("/")):
+        raise SettingsError(f"S3_PREFIX {raw!r} is not a usable folder name; use letters, digits, - and _")
+    return p
+
+
+def load_s3() -> S3Cfg:
+    missing = [n for n in ("S3_ENDPOINT_URL", "S3_BUCKET", "S3_ACCESS_KEY", "S3_SECRET_KEY") if not _setting(n)]
+    if missing:
+        raise SettingsError("STREAM_OUTPUT is s3, so these must be set: " + ", ".join(missing))
+    endpoint = _setting("S3_ENDPOINT_URL").rstrip("/")
+    if not re.fullmatch(r"https?://[^\s/]+", endpoint):
+        raise SettingsError("S3_ENDPOINT_URL must look like http://host:port (no path), with the store's IP address")
+    bucket = _setting("S3_BUCKET")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9.-]{1,60}", bucket):
+        raise SettingsError("S3_BUCKET must be a bucket name: lower-case letters, digits, . and -")
+    addressing = _setting("S3_ADDRESSING").lower()
+    if addressing not in ("path", "virtual"):
+        raise SettingsError("S3_ADDRESSING must be path or virtual")
+    return S3Cfg(endpoint, bucket, _setting("S3_ACCESS_KEY"), _setting("S3_SECRET_KEY"), base_prefix(),
+                 _setting("S3_REGION") or "us-east-1", addressing)
 
 
 @dataclass(frozen=True)
