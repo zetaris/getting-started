@@ -293,8 +293,8 @@ def run_chain(rep: RunReport, st: lib.Settings, ch, ops, *, readings: list[dict]
 
     # Cleanup: everything this run made, each on its own so one failure does not hide another.
     if keep:
-        rep.add("cleanup", "Cleanup", "INFO", f"left in place (--keep). Remove it with: stream.py drop --run-id {names.run_id} --run, "
-                f"then produce.py --run-id {names.run_id} --delete-topic", required=False)
+        rep.add("cleanup", "Cleanup", "INFO", f"left in place (--keep). Remove it with: " + (f"stream.py readback-drop --run-id {names.run_id} --run, " if st.readback else "")
+                + f"stream.py drop --run-id {names.run_id} --run, then produce.py --run-id {names.run_id} --delete-topic", required=False)
         return
     problems, deleted = [], []
     readback_drop = stream.readback_drop_sql(names) if st.readback else ["", ""]
