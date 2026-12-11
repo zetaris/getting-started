@@ -911,12 +911,13 @@ Starts a streaming query over a source and writes the result to Parquet, ORC, CS
 - The `SELECT` can only use the source's two columns, `timestamp` and `json_body`. Selecting the sample's fields directly fails with `UNRESOLVED_COLUMN`; use `SELECT timestamp, json_body.* FROM <source>`.
 - A stream's checkpoint is kept after `DROP`, keyed by the source and aggregation names. Re-using a name with a new topic or output folder fails with `_spark_metadata/0 doesn't exist`. Use a new name each time.
 - The query stops without notice when the broker has been unreachable for about two minutes. `SHOW` still lists it and nothing restarts it. Drop the aggregation and register it again; it resumes from the saved offset.
+- Writing the Parquet to an S3-compatible store (`s3a://`) does not work on 2.4.3.1 unless the store is Amazon S3 with credentials in the driver's own configuration: the credentials in `OUTPUT_OPTIONS` do not reach Spark's `_spark_metadata` log, and the endpoint is ignored. The query fails to start with a 403 or `No AWS credentials in the Hadoop configuration`. Use a local path.
 - Reading the result: `SELECT ... FROM <source>.<table>`.
 
 **Remarks**
 
 - Requires an external service: Kafka.
-- Only a local path inside the Zetaris driver container was verified as the output path. `s3a://` output is untested.
+- Only a local path inside the Zetaris driver container works as the output path; see the `s3a://` limit above.
 
 **Example**
 
