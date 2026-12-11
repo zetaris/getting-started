@@ -12,7 +12,8 @@ It reads .env.local (or --env-file). Only these settings shape the package:
     PACKAGE_COMPOSE        evidence/compose files to ship, file name stems (optional; none by default)
     PACKAGE_DENY_WORDS     comma-separated words that must not appear anywhere (optional)
 
-Every other value in .env.local (the key, the broker's address, the output folder, your login name, paths) is
+Any of these can be overridden on the command line, for one build, with --set NAME=value (repeatable), so one
+.env.local can build a package for each broker. Every other value in .env.local (the key, the broker's address, the output folder, your login name, paths) is
 never copied. It is collected so the build can prove it did not leak: the build fails, and writes nothing, if any
 of them appears in any file, in memory or in the ZIP read back from disk.
 
@@ -61,6 +62,9 @@ REPO_ONLY_LINE = "<!--repo-only-->"
 REPO_ONLY_START, REPO_ONLY_END = "<!--repo-only-start-->", "<!--repo-only-end-->"
 
 
+OVERRIDABLE = {"PACKAGE_PARTNER", "PACKAGE_COMPOSE", "PACKAGE_DENY_WORDS", "KAFKA_BROKER_VENDOR", "KAFKA_BROKER_PRODUCT", "KAFKA_BROKER_VERSION"}
+
+
 class BuildError(Exception):
     pass
 
@@ -87,6 +91,11 @@ class Config:
         if len(self.version) > 40 or re.search(r"[\x00-\x1f\x7f]", self.version):
             raise BuildError("KAFKA_BROKER_VERSION must be at most 40 characters with no control characters.")
         self.compose = [c.strip() for c in env.get("PACKAGE_COMPOSE", "").split(",") if c.strip()]
+        self.compose_inferred = False
+        if "PACKAGE_COMPOSE" not in env and self.product:  # key off the broker's name: a product named X ships X.yml, when such a file exists
+            stem = re.sub(r"[^a-z0-9]", "", self.product.lower())
+            if (KIT / "evidence" / "compose" / f"{stem}.yml").is_file():
+                self.compose, self.compose_inferred = [stem], True
         for c in self.compose:
             if not COMPOSE_NAME.fullmatch(c):
                 raise BuildError(f"PACKAGE_COMPOSE entry {c!r} is not a file name stem.")
@@ -328,7 +337,7 @@ def build(env: dict[str, str], partner: str | None, date: datetime.date, out_dir
     log(f"Package    {cfg.top}  ({cfg.date:%Y-%m-%d})")
     log(f"Broker     {cfg.broker_name}" + (f" {cfg.version}" if cfg.version else ""))
     log(f"Files      {len(files)}, {sum(len(v) for v in files.values()) / 1024:,.0f} KB; ZIP {len(zdata) / 1024:,.0f} KB"
-        + (f"; compose: {', '.join(cfg.compose)}" if cfg.compose else "; no compose file"))
+        + (f"; compose: {', '.join(cfg.compose)}{' (from the broker name)' if cfg.compose_inferred else ''}" if cfg.compose else "; no compose file"))
     log(f"Checked    {len(values)} value(s) from .env.local and {len(cfg.deny)} denied word(s) against every file and the ZIP")
     if short:
         log(f"Skipped    too short to check reliably: {', '.join(short)}")
@@ -367,6 +376,8 @@ def main() -> int:
     ap.add_argument("--env-file", help="settings file (default: .env.local in the repository root or top-level checkout)")
     ap.add_argument("--partner", help="override PACKAGE_PARTNER")
     ap.add_argument("--date", help="build date YYYYMMDD (default: today); the same date gives the same ZIP")
+    ap.add_argument("--set", action="append", default=[], metavar="NAME=VALUE",
+                    help="override one of: " + ", ".join(sorted(OVERRIDABLE)) + " (repeatable)")
     ap.add_argument("--out", default=str(ROOT / "dist"), help="output folder (default: dist/)")
     ap.add_argument("--dry-run", action="store_true", help="build and check in memory, write nothing")
     a = ap.parse_args()
@@ -377,7 +388,14 @@ def main() -> int:
     try:
         date = datetime.datetime.strptime(a.date, "%Y%m%d").date() if a.date else datetime.date.today()
         print(f"Settings   {env_file}")
-        return build(read_env(env_file), a.partner, date, Path(a.out), a.dry_run)
+        env = read_env(env_file)
+        for item in a.set:
+            name, sep, value = item.partition("=")
+            if not sep or name not in OVERRIDABLE:
+                raise BuildError(f"--set takes NAME=VALUE with NAME one of: {', '.join(sorted(OVERRIDABLE))}")
+            env[name] = value
+            print(f"Override   {name} (from the command line)")
+        return build(env, a.partner, date, Path(a.out), a.dry_run)
     except (BuildError, ValueError) as e:
         print(f"Cannot build: {e}", file=sys.stderr)
         return 2

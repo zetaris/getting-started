@@ -133,7 +133,7 @@ PACKAGE_PARTNER=acme              # required: letters, digits, hyphens; part of 
 KAFKA_BROKER_VENDOR=Acme          # optional: the broker's name, baked into the documents, the viewer and .env.example
 KAFKA_BROKER_PRODUCT=BrokerX
 KAFKA_BROKER_VERSION=1.2.3        # optional: baked into .env.example
-PACKAGE_COMPOSE=<name>            # optional: ship evidence/compose/<name>.yml (comma-separated; none by default)
+PACKAGE_COMPOSE=<name>            # optional: ship evidence/compose/<name>.yml (comma-separated). Unset: the file named like the product, if any
 PACKAGE_DENY_WORDS=Other,Names    # optional: words that must not appear anywhere
 ```
 
@@ -141,6 +141,8 @@ PACKAGE_DENY_WORDS=Other,Names    # optional: words that must not appear anywher
 python3 systems/streaming/scripts/package.py --dry-run               # build and check in memory; write nothing
 python3 systems/streaming/scripts/package.py --out tmp/streaming     # write <out>/<name>/ and the ZIP
 ```
+
+Any of those settings can be overridden for one build with `--set NAME=value` (repeatable), so one `.env.local` builds a package for each broker, for example `--set KAFKA_BROKER_PRODUCT=<name> --set KAFKA_BROKER_VERSION=<version>`.
 
 The package keeps this repository's paths, so every command runs the same there. It holds the kit, the helper scripts it uses, the two SQL guides, the feed snapshot, the Zetaris font and logo, a `HOWTO.md` for the live run, a `MANIFEST.txt` and `SHA256SUMS`. Every other value in `.env.local` (the key, the broker's address, the output folder, your login name and home folder) is never copied, and **the build fails and writes nothing if any of them appears in any file**, in memory or in the ZIP read back from disk. It also fails on a file that must never be packaged, an unresolved template token, a path a document names that the package lacks, and a denied word. The same inputs and `--date` give the same ZIP.
 <!--repo-only-end-->

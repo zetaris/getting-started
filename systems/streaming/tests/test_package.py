@@ -39,6 +39,13 @@ class ConfigTests(unittest.TestCase):
             with self.assertRaises(pk.BuildError, msg=patch):
                 pk.Config({**ENV, **patch}, None, DATE)
 
+    def test_compose_follows_the_broker_name_unless_set(self):
+        base = {k: v for k, v in ENV.items() if k != "PACKAGE_COMPOSE"}
+        c = pk.Config({**base, "KAFKA_BROKER_PRODUCT": "Nisshi"}, None, DATE)
+        self.assertEqual((c.compose, c.compose_inferred), (["nisshi"], True))
+        self.assertEqual(pk.Config({**base, "KAFKA_BROKER_PRODUCT": "NoSuchBroker"}, None, DATE).compose, [])
+        self.assertEqual(pk.Config({**base, "KAFKA_BROKER_PRODUCT": "Nisshi", "PACKAGE_COMPOSE": ""}, None, DATE).compose, [])
+
     def test_partner_can_come_from_the_command_line(self):
         self.assertEqual(pk.Config({**ENV, "PACKAGE_PARTNER": ""}, "beta", DATE).top, "zetaris-beta-streaming-test")
 
