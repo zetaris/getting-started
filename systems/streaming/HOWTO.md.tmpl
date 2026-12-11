@@ -9,7 +9,7 @@ Prove that Zetaris reads from {{BROKER_NAME}} as a streaming source, with the co
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -r systems/streaming/requirements.txt
-cp systems/streaming/.env.example .env.local
+[ -e .env.local ] && echo ".env.local already exists, left alone" || cp systems/streaming/.env.example .env.local
 ```
 
 Open `.env.local` and set `ZETARIS_API_KEY`, `KAFKA_BOOTSTRAP` (the broker's `host:port`, by IP) and, for the complete test, `STREAM_OUTPUT=s3` with `S3_ENDPOINT_URL` (by IP, so Zetaris can reach it), `S3_BUCKET`, `S3_ACCESS_KEY`, `S3_SECRET_KEY` and `S3_PREFIX` (your own folder; each run writes to `<prefix>/<run>/`). Without `STREAM_OUTPUT=s3` the Parquet goes to a folder inside the Zetaris driver container instead, and the object store is not tested. Set `ZETARIS_KAFKA_BOOTSTRAP` only if Zetaris reaches the broker at a different address. Never paste the key into a chat or an e-mail.
