@@ -14,7 +14,7 @@
   },
   "tested": "2026-12-11",
   "channel": "rest",
-  "harness": "streaming kit, git cf8606047a5a",
+  "harness": "streaming kit, git b714a3b397f3",
   "claims": {
     "source": "PASS",
     "sink": "FAIL"
@@ -23,7 +23,7 @@
   "triage": "needs-triage",
   "issue": "https://github.com/zetaris/getting-started/issues/54",
   "reports": [
-    "redpanda-data-redpanda-20261211-210128"
+    "redpanda-data-redpanda-20261211-215310"
   ],
   "workarounds": [
     "plain text, no authentication (TLS and SASL were not tested)",
