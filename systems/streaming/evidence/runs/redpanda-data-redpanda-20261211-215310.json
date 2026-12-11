@@ -1,38 +1,38 @@
 {
   "kind": "zetaris-streaming-report",
   "schema_version": 1,
-  "generated_at": "2026-12-11T20:49:02Z",
+  "generated_at": "2026-12-11T21:53:10Z",
   "result": "PASS",
   "claims": {
     "source": "PASS",
     "sink": "FAIL"
   },
   "broker": {
-    "name": "Nisshi",
-    "vendor": "Nisshi",
-    "product": "Nisshi",
-    "version": "0.9.0",
-    "partitions": 3,
+    "name": "Redpanda Data Redpanda",
+    "vendor": "Redpanda Data",
+    "product": "Redpanda",
+    "version": "v26.3.2",
+    "partitions": 1,
     "apis": {
-      "count": 37,
-      "produce": "v3..v11",
-      "fetch": "v0..v17",
-      "metadata": "v0..v12"
+      "count": 46,
+      "produce": "v0..v10",
+      "fetch": "v4..v16",
+      "metadata": "v0..v13"
     }
   },
   "feed": "singapore-air-temperature",
   "output": "local",
   "stream": {
-    "run_id": "261211204834",
-    "topic": "zetaris_stream_test_261211204834",
-    "source": "st_261211204834",
-    "aggregation": "st_261211204834_out",
+    "run_id": "261211215243",
+    "topic": "zetaris_stream_test_261211215243",
+    "source": "st_261211215243",
+    "aggregation": "st_261211215243_out",
     "kept": false
   },
   "environment": {
     "python": "3.14.7",
     "platform": "Darwin arm64",
-    "harness": "git cf8606047a5a",
+    "harness": "git b714a3b397f3",
     "channel": "rest",
     "kit_schema": 1,
     "zetaris": {
@@ -47,12 +47,12 @@
       "title": "The broker answers a Kafka client",
       "status": "PASS",
       "required": true,
-      "detail": "37 Kafka APIs; Produce v3..v11, Fetch v0..v17",
+      "detail": "46 Kafka APIs; Produce v0..v10, Fetch v4..v16",
       "data": {
-        "count": 37,
-        "produce": "v3..v11",
-        "fetch": "v0..v17",
-        "metadata": "v0..v12"
+        "count": 46,
+        "produce": "v0..v10",
+        "fetch": "v4..v16",
+        "metadata": "v0..v13"
       }
     },
     {
@@ -68,9 +68,9 @@
       "title": "The run's topic is created",
       "status": "PASS",
       "required": true,
-      "detail": "topic created with 3 partition(s)",
+      "detail": "topic created with 1 partition(s)",
       "data": {
-        "partitions": 3
+        "partitions": 1
       }
     },
     {
@@ -94,7 +94,7 @@
       "title": "First batch: the counts match at Zetaris",
       "status": "PASS",
       "required": true,
-      "detail": "50 rows, 50 distinct ids, id sum 1275, after 6s",
+      "detail": "50 rows, 50 distinct ids, id sum 1275, after 5s",
       "data": {
         "sent_in_batch": 50,
         "expected": {
@@ -107,7 +107,7 @@
           "distinct": 50,
           "id_sum": 1275
         },
-        "seconds": 5.8
+        "seconds": 5.4
       }
     },
     {
@@ -115,7 +115,7 @@
       "title": "Second batch, sent while the query runs: the counts match",
       "status": "PASS",
       "required": true,
-      "detail": "75 rows, 75 distinct ids, id sum 2850, after 12s",
+      "detail": "75 rows, 75 distinct ids, id sum 2850, after 11s",
       "data": {
         "sent_in_batch": 25,
         "expected": {
@@ -128,7 +128,7 @@
           "distinct": 75,
           "id_sum": 2850
         },
-        "seconds": 11.7
+        "seconds": 11.2
       }
     },
     {
@@ -136,10 +136,10 @@
       "title": "The topic holds exactly what was sent",
       "status": "PASS",
       "required": true,
-      "detail": "75 messages across 3 partition(s)",
+      "detail": "75 messages across 1 partition(s)",
       "data": {
         "messages": 75,
-        "partitions": 3
+        "partitions": 1
       }
     },
     {
@@ -159,7 +159,7 @@
           "distinct": 75,
           "id_sum": 2850
         },
-        "seconds": 0.2
+        "seconds": 0.1
       }
     },
     {

@@ -1,38 +1,38 @@
 {
   "kind": "zetaris-streaming-report",
   "schema_version": 1,
-  "generated_at": "2026-12-11T21:01:28Z",
+  "generated_at": "2026-12-11T21:35:47Z",
   "result": "PASS",
   "claims": {
     "source": "PASS",
     "sink": "FAIL"
   },
   "broker": {
-    "name": "Redpanda Data Redpanda",
-    "vendor": "Redpanda Data",
-    "product": "Redpanda",
-    "version": "v26.3.2",
+    "name": "AutoMQ",
+    "vendor": "AutoMQ",
+    "product": "AutoMQ",
+    "version": "1.7.3",
     "partitions": 1,
     "apis": {
-      "count": 46,
-      "produce": "v0..v10",
-      "fetch": "v4..v16",
-      "metadata": "v0..v13"
+      "count": 82,
+      "produce": "v0..v11",
+      "fetch": "v0..v17",
+      "metadata": "v0..v12"
     }
   },
   "feed": "singapore-air-temperature",
   "output": "local",
   "stream": {
-    "run_id": "261211210055",
-    "topic": "zetaris_stream_test_261211210055",
-    "source": "st_261211210055",
-    "aggregation": "st_261211210055_out",
+    "run_id": "261211213520",
+    "topic": "zetaris_stream_test_261211213520",
+    "source": "st_261211213520",
+    "aggregation": "st_261211213520_out",
     "kept": false
   },
   "environment": {
     "python": "3.14.7",
     "platform": "Darwin arm64",
-    "harness": "git cf8606047a5a",
+    "harness": "git ab9c9fba5838",
     "channel": "rest",
     "kit_schema": 1,
     "zetaris": {
@@ -47,12 +47,12 @@
       "title": "The broker answers a Kafka client",
       "status": "PASS",
       "required": true,
-      "detail": "46 Kafka APIs; Produce v0..v10, Fetch v4..v16",
+      "detail": "82 Kafka APIs; Produce v0..v11, Fetch v0..v17",
       "data": {
-        "count": 46,
-        "produce": "v0..v10",
-        "fetch": "v4..v16",
-        "metadata": "v0..v13"
+        "count": 82,
+        "produce": "v0..v11",
+        "fetch": "v0..v17",
+        "metadata": "v0..v12"
       }
     },
     {
@@ -107,7 +107,7 @@
           "distinct": 50,
           "id_sum": 1275
         },
-        "seconds": 11.3
+        "seconds": 10.7
       }
     },
     {
@@ -115,7 +115,7 @@
       "title": "Second batch, sent while the query runs: the counts match",
       "status": "PASS",
       "required": true,
-      "detail": "75 rows, 75 distinct ids, id sum 2850, after 11s",
+      "detail": "75 rows, 75 distinct ids, id sum 2850, after 6s",
       "data": {
         "sent_in_batch": 25,
         "expected": {
@@ -128,7 +128,7 @@
           "distinct": 75,
           "id_sum": 2850
         },
-        "seconds": 10.8
+        "seconds": 5.7
       }
     },
     {
@@ -159,7 +159,7 @@
           "distinct": 75,
           "id_sum": 2850
         },
-        "seconds": 0.2
+        "seconds": 0.4
       }
     },
     {

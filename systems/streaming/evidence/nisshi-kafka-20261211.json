@@ -14,7 +14,7 @@
   },
   "tested": "2026-12-11",
   "channel": "rest",
-  "harness": "streaming kit, git cf8606047a5a",
+  "harness": "streaming kit, git b7693f3dd956",
   "claims": {
     "source": "PASS",
     "sink": "FAIL"
@@ -23,7 +23,7 @@
   "triage": "needs-triage",
   "issue": "https://github.com/zetaris/getting-started/issues/53",
   "reports": [
-    "nisshi-20261211-204902"
+    "nisshi-20261211-214812"
   ],
   "workarounds": [
     "plain text, no authentication (TLS and SASL were not tested)",

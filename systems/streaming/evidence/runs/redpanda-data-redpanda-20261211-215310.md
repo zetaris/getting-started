@@ -2,7 +2,7 @@
 
 **Result: PASS**. Source (Zetaris reads from it): **PASS**. Sink (Zetaris writes to it): **FAIL**.
 
-Broker version: v26.3.2. Partitions: 1. Feed: singapore-air-temperature. Zetaris 2.4.3.1 over rest. Kit git cf8606047a5a. Generated 2026-12-11T21:01:28Z.
+Broker version: v26.3.2. Partitions: 1. Feed: singapore-air-temperature. Zetaris 2.4.3.1 over rest. Kit git b714a3b397f3. Generated 2026-12-11T21:53:10Z.
 
 ## Checks
 
@@ -13,7 +13,7 @@ Broker version: v26.3.2. Partitions: 1. Feed: singapore-air-temperature. Zetaris
 | `broker.topic` The run's topic is created | PASS | topic created with 1 partition(s) |
 | `stream.register` Zetaris registers the topic as a streaming source | PASS | registered; Zetaris reached the broker and read the topic |
 | `stream.aggregate` Zetaris starts the continuous query | PASS | the query is running |
-| `data.batch1` First batch: the counts match at Zetaris | PASS | 50 rows, 50 distinct ids, id sum 1275, after 11s |
+| `data.batch1` First batch: the counts match at Zetaris | PASS | 50 rows, 50 distinct ids, id sum 1275, after 5s |
 | `data.batch2` Second batch, sent while the query runs: the counts match | PASS | 75 rows, 75 distinct ids, id sum 2850, after 11s |
 | `broker.offsets` The topic holds exactly what was sent | PASS | 75 messages across 1 partition(s) |
 | `output.readback` Zetaris reads the Parquet back from the output folder: the counts match | PASS | 75 rows, 75 distinct ids, id sum 2850, read back from the output |

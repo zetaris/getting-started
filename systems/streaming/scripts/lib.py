@@ -190,7 +190,14 @@ def make_names(prefix: str, out_dir: str, run_id: str) -> Names:
 
 
 def harness_version() -> str:
-    """Which copy of the kit produced a report: the git commit, with a mark when the kit has local changes."""
+    """Which copy of the kit produced a report: the git commit, with a mark when the kit has local changes.
+    A package carries the commit it was built from in KIT_COMMIT and that wins: a package unpacked inside some other
+    repository (for example under its tmp/ folder) would otherwise report that repository's commit."""
+    baked = KIT / "KIT_COMMIT"
+    if baked.is_file():
+        text = baked.read_text(encoding="utf-8").strip()
+        if re.fullmatch(r"[0-9a-f]{7,40}( \(modified\))?", text):
+            return "git " + text
     try:
         out = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--short=12", "HEAD"], capture_output=True, text=True, timeout=10)
         if out.returncode == 0 and out.stdout.strip():

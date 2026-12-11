@@ -382,6 +382,28 @@ class ReportTests(unittest.TestCase):
         self.assertIn(NAMES.topic, text)
 
 
+class KitCommitTests(unittest.TestCase):
+    def test_a_baked_commit_wins_over_the_surrounding_repository(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "KIT_COMMIT").write_text("abc1234def56\n")
+            old, lib.KIT = lib.KIT, Path(d)
+            try:
+                self.assertEqual(lib.harness_version(), "git abc1234def56")
+                (Path(d) / "KIT_COMMIT").write_text("abc1234def56 (modified)\n")
+                self.assertEqual(lib.harness_version(), "git abc1234def56 (modified)")
+            finally:
+                lib.KIT = old
+
+    def test_a_malformed_baked_commit_is_ignored(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "KIT_COMMIT").write_text("not a commit; rm -rf\n")
+            old, lib.KIT = lib.KIT, Path(d)
+            try:
+                self.assertNotIn("rm -rf", lib.harness_version())
+            finally:
+                lib.KIT = old
+
+
 class WebsiteRenderTests(unittest.TestCase):
     def test_the_guide_renders_with_no_token_left_and_no_vendor_name(self):
         import render as site

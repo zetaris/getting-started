@@ -54,6 +54,11 @@ class ContentTests(unittest.TestCase):
     def files(self, **patch):
         return pk.build_files(pk.Config({**ENV, **patch}, None, DATE))
 
+    def test_the_package_carries_the_commit_it_was_built_from(self):
+        f = self.files()
+        self.assertRegex(f["systems/streaming/KIT_COMMIT"].decode().strip(), r"^[0-9a-f]{7,40}( \(modified\))?$|^unknown$")
+        self.assertIn("systems/streaming/KIT_COMMIT", f["MANIFEST.txt"].decode())
+
     def test_what_is_in_and_what_is_not(self):
         f = self.files()
         for must in ("HOWTO.md", "README.md", "MANIFEST.txt", "SHA256SUMS", "systems/streaming/scripts/report.py", "systems/streaming/scripts/serve_viewer.py",

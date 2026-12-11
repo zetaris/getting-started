@@ -14,7 +14,7 @@
   },
   "tested": "2026-12-11",
   "channel": "rest",
-  "harness": "streaming kit, git cf8606047a5a",
+  "harness": "streaming kit, git ab9c9fba5838",
   "claims": {
     "source": "PASS",
     "sink": "FAIL"
@@ -23,7 +23,7 @@
   "triage": "needs-triage",
   "issue": "https://github.com/zetaris/getting-started/issues/55",
   "reports": [
-    "automq-20261211-211729"
+    "automq-20261211-213547"
   ],
   "workarounds": [
     "plain text, no authentication (TLS and SASL were not tested)",
