@@ -49,7 +49,7 @@
       "audience": "user",
       "placeholder": null,
       "description": "REST API base URL of the instance.",
-      "bake": false
+      "bake": true
     },
     {
       "name": "ZETARIS_ORG_ID",
@@ -60,7 +60,7 @@
       "audience": "user",
       "placeholder": null,
       "description": "Organization id sent with REST calls.",
-      "bake": false
+      "bake": true
     },
     {
       "name": "KAFKA_BOOTSTRAP",
@@ -93,7 +93,7 @@
       "audience": "user",
       "placeholder": null,
       "description": "Prefix for the topic each run creates. The run id is added, so a run never sees an earlier run's messages. Letters, digits and underscores.",
-      "bake": false
+      "bake": true
     },
     {
       "name": "KAFKA_PARTITIONS",
@@ -104,7 +104,7 @@
       "audience": "user",
       "placeholder": null,
       "description": "Partitions for the topic the run creates.",
-      "bake": false
+      "bake": true
     },
     {
       "name": "STREAM_FEED",
@@ -115,7 +115,7 @@
       "audience": "user",
       "placeholder": null,
       "description": "Where the messages come from: singapore-air-temperature (a saved snapshot of a public REST feed, replayed from a file) or synthetic.",
-      "bake": false
+      "bake": true
     },
     {
       "name": "STREAM_BATCH_1",
@@ -126,7 +126,7 @@
       "audience": "user",
       "placeholder": null,
       "description": "Messages in the first batch, sent after the stream is registered.",
-      "bake": false
+      "bake": true
     },
     {
       "name": "STREAM_BATCH_2",
@@ -137,7 +137,7 @@
       "audience": "user",
       "placeholder": null,
       "description": "Messages in the second batch, sent while the query is running.",
-      "bake": false
+      "bake": true
     },
     {
       "name": "STREAM_OUT_DIR",
@@ -159,7 +159,7 @@
       "audience": "user",
       "placeholder": null,
       "description": "How long to wait for each batch to reach the output before the check fails.",
-      "bake": false
+      "bake": true
     },
     {
       "name": "STREAM_OUTPUT",
@@ -169,7 +169,7 @@
       "default": "local",
       "audience": "user",
       "description": "Where Zetaris writes the Parquet output: local (a folder inside the Zetaris driver container, STREAM_OUT_DIR) or s3 (the object store below, the complete test).",
-      "bake": false
+      "bake": true
     },
     {
       "name": "STREAM_S3_OPTIONS",
@@ -179,7 +179,7 @@
       "default": "hadoop",
       "audience": "user",
       "description": "How the store's credentials are named in the stream's OUTPUT_OPTIONS: hadoop (fs.s3a.*) or zetaris (awsAccessKeyId and so on). Only used when STREAM_OUTPUT is s3.",
-      "bake": false
+      "bake": true
     },
     {
       "name": "S3_ENDPOINT_URL",
@@ -244,7 +244,7 @@
       "default": "us-east-1",
       "audience": "user",
       "description": "Region name sent to the store. Most non-AWS stores ignore it.",
-      "bake": false
+      "bake": true
     },
     {
       "name": "S3_ADDRESSING",
@@ -254,7 +254,7 @@
       "default": "path",
       "audience": "user",
       "description": "path or virtual. Also sets path-style access for Zetaris.",
-      "bake": false
+      "bake": true
     },
     {
       "name": "KAFKA_BROKER_VENDOR",

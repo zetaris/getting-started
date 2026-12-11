@@ -456,6 +456,14 @@ class S3OutputTests(unittest.TestCase):
             with self.assertRaises(ValueError, msg=bad):
                 store.delete(bad)
 
+    def test_harmless_settings_are_never_treated_as_secrets(self):
+        env = {"STREAM_S3_OPTIONS": "zetaris", "STREAM_OUTPUT": "s3", "S3_ADDRESSING": "virtual", "KAFKA_TOPIC": "my_topic_name",
+               "S3_SECRET_KEY": "fakesecretvalue0000000002", "S3_BUCKET": "zetaris-test"}
+        labels = {k for k, _ in __import__("leaks").forbidden_values(env, lib.schema())[0]}
+        self.assertEqual(labels & {"STREAM_S3_OPTIONS", "STREAM_OUTPUT", "S3_ADDRESSING", "KAFKA_TOPIC"}, set())
+        self.assertIn("S3_SECRET_KEY", labels)
+        self.assertIn("S3_BUCKET", labels)
+
     def test_a_secret_is_redacted_from_the_report(self):
         rep, *_ = run_s3()
         d = doc_of(rep)
